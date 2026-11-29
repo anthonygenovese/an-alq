@@ -37,7 +37,7 @@ export function VariantFrame({
       {children}
       <footer className="lv-foot">
         <p>{TRAINING_DISCLAIMER}</p>
-        {/* Privacy lives in the global floating link (components/privacy-link.tsx), once per page. */}
+        {/* The only Privacy link is the site footer in app/layout.tsx. */}
         {surfaces ? (
           <nav aria-label="Surfaces">
             {SURFACES.map((link) => (

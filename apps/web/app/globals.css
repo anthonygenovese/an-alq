@@ -79,214 +79,31 @@ input {
 .shell {
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
-/* Floating privacy link (docs/design/privacy-link.md). X's in-app browser floats a URL pill
-   and post card over the bottom of the page, so the scrolling-route link is lifted clear of
-   that chrome. On those routes it only appears in a narrow window at the very end of the page
-   and may sit over a little of the last text; that is intended. On HOME it is a right-edge
-   tab, mid-low, clear of X's chrome entirely. */
-.shell {
-  --privacy-lift: calc(env(safe-area-inset-bottom, 0px) + 168px);
-  --privacy-link-h: 44px;
-  --privacy-clearance: calc(env(safe-area-inset-bottom, 0px) + 168px);
+/* The only Privacy link on every page. It stays in this footer. Bottom padding keeps the
+   original 18px and adds the iPhone safe area so the link stays tappable in mobile Safari
+   and in-app browsers when viewport-fit=cover extends the page under the home indicator. */
+.site-footer {
+  padding: 0 22px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.privacy-spacer {
-  height: var(--privacy-clearance);
-}
-
-.privacy-sentinel {
-  height: 1px;
-  margin-top: -1px;
-  pointer-events: none;
-}
-
-.privacy-float {
-  position: fixed;
-  z-index: 40;
-  left: calc(env(safe-area-inset-left, 0px) + 24px);
-  bottom: var(--privacy-lift);
+.site-footer a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-width: 44px;
   min-height: 44px;
-  padding: 0 4px;
+  padding: 14px 0 18px;
+}
+
+.site-footer a:hover {
   color: var(--text);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-shadow:
-    0 0 6px var(--bg),
-    0 0 12px var(--bg);
-  background: none;
-  border: 0;
-  opacity: 0;
-  transform: scale(0.9);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.privacy-float.is-leaving {
-  animation: privacy-out 120ms ease-in both;
-}
-
-.privacy-float.is-shown {
-  opacity: 1;
-  transform: scale(1);
-  pointer-events: auto;
-  animation: privacy-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-.privacy-float:focus-visible {
-  opacity: 1;
-  transform: scale(1);
-  pointer-events: auto;
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.privacy-float:hover {
-  color: var(--accent);
-}
-
-.privacy-flag {
-  font-size: 14px;
-  letter-spacing: 0;
-  text-shadow: none;
-}
-
-@keyframes privacy-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes privacy-out {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-
-@keyframes privacy-fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes privacy-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.privacy-float.is-pinned {
-  left: auto;
-  right: 0;
-  top: max(12rem, calc(50% + 8px));
-  bottom: auto;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 12px 5px 14px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
-  text-shadow: none;
-  box-shadow: -8px 0 18px color-mix(in srgb, var(--bg) 70%, transparent);
-  transform: translateX(6px);
-  transform-origin: right center;
-  animation: none;
-}
-
-.privacy-float.is-pinned.is-shown,
-.privacy-float.is-pinned.is-leaving {
-  transform: translateX(6px);
-  animation: none;
-}
-
-.privacy-float.is-pinned .privacy-flag {
-  font-size: 13px;
-}
-
-.privacy-float.is-pinned .privacy-word {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.privacy-float.is-pinned:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 28%, transparent);
-}
-
-.privacy-float.is-pinned:focus-visible {
-  transform: translateX(0);
-  animation: none;
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (min-width: 768px) {
-  .shell {
-    --privacy-lift: calc(env(safe-area-inset-bottom, 0px) + 32px);
-    --privacy-clearance: calc(env(safe-area-inset-bottom, 0px) + 48px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .privacy-float,
-  .privacy-float.is-shown,
-  .privacy-float:focus-visible {
-    transform: none;
-  }
-
-  .privacy-float.is-shown {
-    animation: privacy-fade 200ms linear both;
-  }
-
-  .privacy-float.is-leaving {
-    animation: privacy-fade-out 120ms linear both;
-  }
-
-  .privacy-float.is-pinned,
-  .privacy-float.is-pinned.is-shown,
-  .privacy-float.is-pinned.is-leaving,
-  .privacy-float.is-pinned:focus-visible {
-    transform: none;
-    animation: none;
-  }
 }
 
 .privacy {

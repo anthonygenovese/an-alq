@@ -289,6 +289,58 @@ input {
   }
 }
 
+/* HOME privacy link: inline at the end of the hero spectrum block, in normal flow.
+   Dark: soft amber #f5b94a, 700. Light: Nardo blue-gray-black #33383f, 900.
+   16px is two steps up the 12px / 14px / 16px scale from the 12px floating link. */
+.privacy-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  color: #f5b94a;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  text-underline-offset: 4px;
+  transition: color 160ms ease;
+}
+
+.privacy-inline:hover {
+  color: #ffd27a;
+  text-decoration: underline;
+}
+
+.privacy-inline:focus-visible {
+  color: #ffd27a;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+html[data-theme="light"] .privacy-inline {
+  color: #33383f;
+  font-weight: 900;
+  /* Plex Mono tops out at 700, so a hairline stroke gives light mode its extra-fat 900 look. */
+  -webkit-text-stroke: 0.45px currentColor;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+html[data-theme="light"] .privacy-inline:hover,
+html[data-theme="light"] .privacy-inline:focus-visible {
+  color: #22262c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .privacy-inline {
+    transition: none;
+  }
+}
+
 .privacy {
   max-width: 42rem;
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { generateRound, roundSeed } from "../src/engine/generator";
 import { sampleRow, drawsFromRound } from "../src/engine/signature";
 import { canvasPixelSize, MAX_CANVAS_PIXELS } from "../src/gl/canvas-size";
-import { Spectrogram } from "../src/gl/Spectrogram";
+import { PASS_ROWS, Spectrogram } from "../src/gl/Spectrogram";
 
 type Listener = (event: Event) => void;
 
@@ -238,5 +238,99 @@ describe("Spectrogram", () => {
     canvas.isConnected = false;
     new Spectrogram(canvas as unknown as HTMLCanvasElement).destroy();
     expect(fake.calls.loseContext).toBe(1);
+  });
+
+  it("once mode plays one pass, then stops scheduling frames and keeps the last frame", () => {
+    const fake = fakeGl();
+    const canvas = fakeCanvas(fake.gl);
+    const scope = new Spectrogram(canvas as unknown as HTMLCanvasElement);
+    scope.setRound(roundA);
+    const activity: boolean[] = [];
+    scope.setActivityListener((running) => activity.push(running));
+    scope.setMode("once");
+    expect(scope.isAnimating()).toBe(true);
+    let now = 0;
+    let ticks = 0;
+    while (frames.length && ticks < PASS_ROWS * 3) {
+      const frame = frames.shift();
+      now += 17;
+      frame?.(now);
+      ticks += 1;
+    }
+    expect(scope.isAnimating()).toBe(false);
+    expect(frames.length).toBe(0);
+    expect(activity).toEqual([true, false]);
+    const uploads = fake.calls.texSubImage2D ?? 0;
+    expect(uploads).toBeGreaterThanOrEqual(PASS_ROWS);
+    // Idle: nothing more is drawn or scheduled, but a resize still repaints the kept frame.
+    const draws = fake.calls.drawArrays ?? 0;
+    canvas.clientHeight = 300;
+    (scope as unknown as { resize: () => void }).resize();
+    expect(fake.calls.drawArrays).toBe(draws + 1);
+    expect(fake.calls.texSubImage2D).toBe(uploads);
+    expect(frames.length).toBe(0);
+    scope.destroy();
+  });
+
+  it("user-driven modes show a still frame and only animate on play()", () => {
+    for (const mode of ["start", "inview", "hold"] as const) {
+      frames.length = 0;
+      const fake = fakeGl();
+      const canvas = fakeCanvas(fake.gl);
+      const scope = new Spectrogram(canvas as unknown as HTMLCanvasElement);
+      scope.setRound(roundA);
+      scope.setMode(mode);
+      expect(scope.isAnimating()).toBe(false);
+      expect(frames.length).toBe(0);
+      scope.setRound(roundB);
+      expect(scope.isAnimating()).toBe(false);
+      scope.play(mode === "hold" ? Number.POSITIVE_INFINITY : undefined);
+      expect(scope.isAnimating()).toBe(true);
+      // A round change mid-pass keeps playing with the new data.
+      scope.setRound(roundA);
+      expect(scope.isAnimating()).toBe(true);
+      scope.stop();
+      expect(scope.isAnimating()).toBe(false);
+      scope.destroy();
+    }
+  });
+
+  it("loop mode keeps scheduling frames and ignores play()", () => {
+    const fake = fakeGl();
+    const canvas = fakeCanvas(fake.gl);
+    const scope = new Spectrogram(canvas as unknown as HTMLCanvasElement);
+    scope.setRound(roundA);
+    scope.setMode("loop");
+    let now = 0;
+    for (let i = 0; i < PASS_ROWS * 2; i += 1) {
+      const frame = frames.shift();
+      now += 17;
+      frame?.(now);
+    }
+    expect(scope.isAnimating()).toBe(true);
+    expect(frames.length).toBe(1);
+    scope.destroy();
+  });
+
+  it("a context restore after a finished pass repaints the kept frame without restarting", () => {
+    const fake = fakeGl();
+    const canvas = fakeCanvas(fake.gl);
+    const scope = new Spectrogram(canvas as unknown as HTMLCanvasElement);
+    scope.setRound(roundA);
+    scope.setMode("once");
+    let now = 0;
+    while (frames.length) {
+      now += 17;
+      frames.shift()?.(now);
+    }
+    fake.setLost(true);
+    canvas.fire("webglcontextlost");
+    fake.setLost(false);
+    const draws = fake.calls.drawArrays ?? 0;
+    canvas.fire("webglcontextrestored");
+    expect(fake.calls.drawArrays).toBe(draws + 1);
+    expect(scope.isAnimating()).toBe(false);
+    expect(frames.length).toBe(0);
+    scope.destroy();
   });
 });

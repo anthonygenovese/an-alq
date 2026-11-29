@@ -9,6 +9,7 @@ import {
   homeTabTop,
   isPinnedRoute,
   nextPrivacyVisibility,
+  privacyPlacement,
   pulseAllowed,
 } from "../lib/privacy-reveal.ts";
 
@@ -89,4 +90,23 @@ test("HOME tab never sits in the chrome reserve, even if the toggle is low", () 
 test("desktop chrome reserve is the 32px lift", () => {
   assert.equal(homeTabChromeReserve(390), 168);
   assert.equal(homeTabChromeReserve(768), 32);
+});
+
+test("privacy placement is derived from the route alone, the same on every visit", () => {
+  // HOME -> node -> HOME -> ... must always land HOME on the inline link, never a leftover.
+  const visits = ["/", "/map", "/", "/range", "/", "/relay", "/", "/tiers", "/"];
+  const placements = visits.map((path) => privacyPlacement(path));
+  assert.deepEqual(placements, [
+    "inline",
+    "float",
+    "inline",
+    "float",
+    "inline",
+    "float",
+    "inline",
+    "float",
+    "inline",
+  ]);
+  assert.equal(privacyPlacement(null), "float");
+  assert.equal(privacyPlacement("/privacy"), "float");
 });

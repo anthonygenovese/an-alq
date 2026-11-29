@@ -35,6 +35,18 @@ export function isPinnedRoute(pathname: string | null | undefined): boolean {
   return pathname === "/";
 }
 
+export type PrivacyPlacement = "inline" | "float";
+
+/**
+ * Where the privacy link lives, derived from the route alone on every render. HOME carries an
+ * inline link at the end of its hero spectrum block; every other route gets the floating link.
+ * No measured position or leftover state is involved, so navigation and theme changes cannot
+ * move it.
+ */
+export function privacyPlacement(pathname: string | null | undefined): PrivacyPlacement {
+  return isPinnedRoute(pathname) ? "inline" : "float";
+}
+
 /** Gap between the HOME tab and the theme toggle, the disclaimer, or X's chrome. */
 export const PRIVACY_TAB_GAP_PX = 16;
 /** Matches `--privacy-lift` on phones: keep the tab fully above a 150px+ simulated bar. */

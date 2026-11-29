@@ -12,13 +12,6 @@ import {
 const CONTROL_SELECTOR =
   "a, button, input, textarea, select, canvas, svg, nav, header, summary, label";
 
-/** The HOME privacy tab positions itself relative to the toggle, so it must not also
- *  push the toggle around (the two would chase each other down the edge). */
-function isPrivacyLink(node: Node | null): boolean {
-  const el = node instanceof Element ? node : node?.parentElement;
-  return !!el?.closest("[data-privacy-link]");
-}
-
 let insetProbe: HTMLDivElement | null = null;
 
 function insetProbeElement(): HTMLDivElement {
@@ -62,13 +55,7 @@ function textBoxes(ignore: HTMLElement): Box[] {
   while (node) {
     const parent = node.parentElement;
     const text = node.textContent ?? "";
-    if (
-      text.trim() &&
-      parent &&
-      !ignore.contains(parent) &&
-      !isPrivacyLink(parent) &&
-      !parent.closest("script, style")
-    ) {
+    if (text.trim() && parent && !ignore.contains(parent) && !parent.closest("script, style")) {
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {
         if (rect.width > 0 && rect.height > 0) {
@@ -84,13 +71,7 @@ function textBoxes(ignore: HTMLElement): Box[] {
 function controlBoxes(ignore: HTMLElement): Box[] {
   const boxes: Box[] = [];
   for (const node of document.querySelectorAll(CONTROL_SELECTOR)) {
-    if (
-      !(node instanceof Element) ||
-      node === ignore ||
-      ignore.contains(node) ||
-      isPrivacyLink(node)
-    )
-      continue;
+    if (!(node instanceof Element) || node === ignore || ignore.contains(node)) continue;
     const rect = node.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;
     boxes.push({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
@@ -104,10 +85,9 @@ function hitsAt(samples: readonly Point[], ignore: HTMLElement): Box[] {
     const hits = document.elementsFromPoint(sample.x, sample.y);
     for (const hit of hits) {
       if (hit === document.body || hit === document.documentElement) continue;
-      if (hit === ignore || ignore.contains(hit) || isPrivacyLink(hit)) continue;
+      if (hit === ignore || ignore.contains(hit)) continue;
       const control = hit.closest(CONTROL_SELECTOR);
-      if (!control || control === ignore || ignore.contains(control) || isPrivacyLink(control))
-        continue;
+      if (!control || control === ignore || ignore.contains(control)) continue;
       const rect = control.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
       boxes.push({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });

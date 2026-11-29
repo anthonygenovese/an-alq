@@ -3,8 +3,11 @@ import { drawsFromRound, sampleRow } from "../engine/signature.js";
 import type { SignatureDraw, TrainingRound } from "../engine/types.js";
 import { colorAt } from "../colormap.js";
 import { bindCanvasResize, canvasPixelSize } from "./canvas-size.js";
+import type { WaterfallPlayMode } from "./play-mode.js";
 
 const ROWS = 256;
+/** One pass scrolls the full height of the ring once. */
+export const PASS_ROWS = ROWS;
 
 const VERT = `#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -69,6 +72,10 @@ export class Spectrogram {
   private resizeRaf = 0;
   private lost = false;
   private loseExt: { loseContext: () => void } | null = null;
+  private mode: WaterfallPlayMode = "loop";
+  /** Rows left to scroll before the frame loop stops. Infinity in loop mode. */
+  private budget = Number.POSITIVE_INFINITY;
+  private onActivity: ((animating: boolean) => void) | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -112,15 +119,73 @@ export class Spectrogram {
     if (this.ctx2d) this.prepare2d();
     for (let i = 0; i < ROWS; i += 1) this.pushRow();
     this.draw();
+    // A new round replays one pass in once mode. In the user-driven modes a pass (or a hold)
+    // already under way carries on with the new data; otherwise the new round is a still frame
+    // until the user plays it. Either way the canvas always shows a full frame, never a blank.
+    if (this.mode === "once") this.play();
   }
 
   setPaused(paused: boolean): void {
     this.paused = paused;
   }
 
+  /**
+   * loop scrolls forever (today's behavior); once plays one pass now; the user-driven modes
+   * (start, inview, hold) stop on a still frame until play() is called.
+   */
+  setMode(mode: WaterfallPlayMode): void {
+    this.mode = mode;
+    if (mode === "loop") {
+      this.budget = Number.POSITIVE_INFINITY;
+      this.start();
+    } else if (mode === "once") {
+      this.play();
+    } else {
+      this.stop();
+    }
+  }
+
+  getMode(): WaterfallPlayMode {
+    return this.mode;
+  }
+
+  /**
+   * Scroll `rows` more rows, then stop and keep the last frame. One pass by default; hold mode
+   * passes Infinity and calls stop() on release. Loop mode is already playing.
+   */
+  play(rows: number = PASS_ROWS): void {
+    if (this.destroyed || this.mode === "loop") return;
+    this.budget = rows > 0 ? rows : 0;
+    this.start();
+  }
+
+  /**
+   * Stop the frame loop. The last frame stays on screen: the canvas is never cleared, and a
+   * resize, theme flip or context restore repaints it from the retained ring.
+   */
+  stop(): void {
+    if (this.mode !== "loop") this.budget = 0;
+    if (!this.running) return;
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.onActivity?.(false);
+  }
+
+  /** True while a requestAnimationFrame loop is scheduled. */
+  isAnimating(): boolean {
+    return this.running;
+  }
+
+  /** Called with true when the frame loop starts and false when it stops. */
+  setActivityListener(listener: ((animating: boolean) => void) | null): void {
+    this.onActivity = listener;
+  }
+
   start(): void {
-    if (this.running || this.destroyed) return;
+    if (this.running || this.destroyed || this.budget <= 0) return;
     this.running = true;
+    this.onActivity?.(true);
     this.last = performance.now();
     const loop = (now: number) => {
       if (!this.running || this.destroyed) return;
@@ -131,6 +196,12 @@ export class Spectrogram {
         this.acc = Math.min(this.acc - step, step);
         this.pushRow();
         this.draw();
+        if (Number.isFinite(this.budget)) this.budget -= 1;
+      }
+      if (this.budget <= 0) {
+        // Pass done: freeze on the last frame and schedule nothing more.
+        this.stop();
+        return;
       }
       this.raf = requestAnimationFrame(loop);
     };
@@ -139,6 +210,7 @@ export class Spectrogram {
 
   destroy(): void {
     this.destroyed = true;
+    this.onActivity = null;
     this.running = false;
     cancelAnimationFrame(this.raf);
     cancelAnimationFrame(this.resizeRaf);

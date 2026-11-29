@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <section>
         <p className="eyebrow">AN-ALQ</p>
         <h1>Privacy</h1>
-        <p className="lede">Last updated 24 November 2026.</p>
+        <p className="lede">Last updated 29 November 2026.</p>
         <p>
           This site is a demonstration. The waterfall is synthetic. Quantitative figures are
           illustrative. It is not a radio, it does not post, and it is not legal, financial,
@@ -36,6 +36,12 @@ export default function PrivacyPage() {
           <li>
             <code>an-alq.theme</code> is <code>light</code> or <code>dark</code>, and only after you
             choose. Until then the page follows the system preference and does not write a choice.
+          </li>
+          <li>
+            <code>an-alq.rangeIntroSeen</code> is set after the range page intro finishes or is
+            skipped, so it does not play again. It does not store a place. If this browser blocks
+            local storage, the same flag stays in session storage for the tab, or only in memory
+            until the page closes. It is not sent anywhere.
           </li>
           <li>
             <code>an-alq.skill-evidence.v1</code> holds attempt counts, correct counts, and summed

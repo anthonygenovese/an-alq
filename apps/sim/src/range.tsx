@@ -12,7 +12,14 @@ import { useTrainer } from "./useTrainer.js";
 import "./styles.css";
 
 /** T1 waterfall. Progress is written to localStorage by the skill-evidence hook. */
-export function RangeTrainer({ nodeId = null }: { nodeId?: string | null }) {
+export function RangeTrainer({
+  nodeId = null,
+  waterfallHold = false,
+}: {
+  nodeId?: string | null;
+  /** Keep the synthetic waterfall from drawing until the range intro is over. */
+  waterfallHold?: boolean;
+}) {
   const skills = useSkillEvidence();
   const trainer = useTrainer({
     onGraded: (event) => skills.record(event),
@@ -51,7 +58,7 @@ export function RangeTrainer({ nodeId = null }: { nodeId?: string | null }) {
               <h2>Synthetic waterfall</h2>
               <p>Time-compressed. The bracket is the unknown.</p>
             </div>
-            <Waterfall round={trainer.round} paused={trainer.paused} />
+            <Waterfall round={trainer.round} paused={trainer.paused} hold={waterfallHold} />
             <p className="caption">
               Dashes and hops are slowed so the shape can be seen. Frequencies, PRI, and SNR are
               illustrative.

@@ -3,181 +3,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import {
-  PRIVACY_HIDE_BEYOND_PX,
-  PRIVACY_SHOW_WITHIN_PX,
-  bottomRootMargin,
-  homeTabChromeReserve,
-  homeTabTop,
-  isPinnedRoute,
-  nextPrivacyVisibility,
-  pulseAllowed,
-} from "../lib/privacy-reveal";
-
-/** HOME edge tab: tucked a few pixels, then peeks out on a thumb drag. */
-const TAB_PEEK: Keyframe[] = [
-  { transform: "translateX(6px)" },
-  { transform: "translateX(-8px)", offset: 0.45 },
-  { transform: "translateX(6px)" },
-];
-
-const PULSE_EASING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
-
-function reducedMotion(): boolean {
-  try {
-    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  } catch {
-    return false;
-  }
-}
-
-function placeHomeTab(link: HTMLAnchorElement): void {
-  const toggle = document.querySelector(".theme-toggle");
-  const footer = document.querySelector(".lv-foot");
-  const top = homeTabTop({
-    viewportHeight: window.innerHeight,
-    tabHeight: link.getBoundingClientRect().height,
-    toggleBottom: toggle?.getBoundingClientRect().bottom ?? null,
-    footerTop: footer?.getBoundingClientRect().top ?? null,
-    chromeReserve: homeTabChromeReserve(window.innerWidth),
-  });
-  link.style.top = `${top}px`;
-}
 
 /**
- * The one privacy link on every page. On HOME, the locked business-card screen, it is a slim
- * vertical tab on the right edge, mid-low, and a thumb drag peeks it out. On every other route
- * a 1px sentinel at the end of the page reveals the floating bottom link in a narrow window,
- * through IntersectionObserver, clear of in-app browser chrome. No scroll listener.
+ * The privacy link, one per page, always in normal flow. No observers, no measured position,
+ * no animation: its place comes from the page layout alone, so it cannot drift, flash, or fight
+ * the theme toggle on phones. HOME renders <HomePrivacyLink /> at the end of its hero spectrum
+ * block; every other route gets this one after the page content.
  */
 export function PrivacyLink() {
   const pathname = usePathname();
-  const pinned = isPinnedRoute(pathname);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const linkRef = useRef<HTMLAnchorElement>(null);
-  const [revealed, setRevealed] = useState(false);
-  // Only play the quick exit after the link has actually been shown, so it never flashes on load.
-  const [hasShown, setHasShown] = useState(false);
-  const revealedRef = useRef(false);
-
-  useEffect(() => {
-    if (pinned) return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-    if (typeof IntersectionObserver !== "function") {
-      setRevealed(true);
-      return;
-    }
-    const watch = (band: "show" | "hide", px: number) =>
-      new IntersectionObserver(
-        (entries) => {
-          const entry = entries[entries.length - 1];
-          if (!entry) return;
-          const next = nextPrivacyVisibility(revealedRef.current, {
-            band,
-            intersecting: entry.isIntersecting,
-          });
-          if (next === revealedRef.current) return;
-          revealedRef.current = next;
-          setRevealed(next);
-          if (next) setHasShown(true);
-        },
-        { rootMargin: bottomRootMargin(px), threshold: 0 },
-      );
-    const show = watch("show", PRIVACY_SHOW_WITHIN_PX);
-    const hide = watch("hide", PRIVACY_HIDE_BEYOND_PX);
-    show.observe(sentinel);
-    hide.observe(sentinel);
-    return () => {
-      show.disconnect();
-      hide.disconnect();
-      revealedRef.current = false;
-      setRevealed(false);
-      setHasShown(false);
-    };
-  }, [pinned, pathname]);
-
-  // HOME does not scroll, so a nudge or drag peeks the edge tab to show it is pinned there.
-  // Passive listeners only: taps and the drag itself are never prevented.
-  useEffect(() => {
-    if (!pinned) return;
-    let last: number | null = null;
-    const pulse = () => {
-      const link = linkRef.current;
-      if (!link || typeof link.animate !== "function" || reducedMotion()) return;
-      const now = performance.now();
-      if (!pulseAllowed(now, last)) return;
-      last = now;
-      link.animate(TAB_PEEK, { duration: 420, easing: PULSE_EASING });
-    };
-    const options: AddEventListenerOptions = { passive: true };
-    window.addEventListener("touchmove", pulse, options);
-    window.addEventListener("wheel", pulse, options);
-    return () => {
-      window.removeEventListener("touchmove", pulse, options);
-      window.removeEventListener("wheel", pulse, options);
-    };
-  }, [pinned]);
-
-  // Sit mid-low on the right, in the gap between the theme toggle and the disclaimer when
-  // that fits, always clear of X's bottom chrome.
-  useEffect(() => {
-    const link = linkRef.current;
-    if (!pinned) {
-      if (link) link.style.top = "";
-      return;
-    }
-    if (!link) return;
-    const place = () => placeHomeTab(link);
-    place();
-    const frame = window.requestAnimationFrame(place);
-    const timer = window.setTimeout(place, 280);
-    window.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("resize", place);
-    const toggle = document.querySelector(".theme-toggle");
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    if (toggle && observer) observer.observe(toggle);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-      window.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("resize", place);
-      observer?.disconnect();
-    };
-  }, [pinned]);
-
-  const shown = pinned || revealed;
-  const leaving = !shown && hasShown;
-  const className = [
-    "privacy-float",
-    pinned ? "is-pinned" : "",
-    shown ? "is-shown" : "",
-    leaving ? "is-leaving" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
+  if (pathname === "/") return null;
   return (
-    <>
-      {pinned ? null : (
-        <>
-          <div className="privacy-spacer" aria-hidden="true" />
-          <div ref={sentinelRef} className="privacy-sentinel" aria-hidden="true" />
-        </>
-      )}
-      <Link
-        ref={linkRef}
-        href="/privacy"
-        className={className}
-        aria-label="Privacy"
-        data-privacy-link=""
-      >
+    <div className="privacy-end">
+      <Link href="/privacy" className="privacy-inline" aria-label="Privacy" data-privacy-inline="">
         <span className="privacy-flag" aria-hidden="true">
           🇺🇸
         </span>
         <span className="privacy-word">Privacy</span>
       </Link>
-    </>
+    </div>
+  );
+}
+
+/**
+ * HOME's privacy link: an ordinary inline link at the end of the hero spectrum block, in normal
+ * flow. Its position comes from the page layout alone, so it is identical on a fresh load,
+ * after visiting a node, and after any number of theme toggles.
+ */
+export function HomePrivacyLink() {
+  return (
+    <Link href="/privacy" className="privacy-inline" aria-label="Privacy" data-privacy-inline="">
+      <span className="privacy-flag" aria-hidden="true">
+        🇺🇸
+      </span>
+      <span className="privacy-word">Privacy</span>
+    </Link>
   );
 }

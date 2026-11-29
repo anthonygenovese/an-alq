@@ -82,210 +82,77 @@ input {
   grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 
-/* Floating privacy link (docs/design/privacy-link.md). X's in-app browser floats a URL pill
-   and post card over the bottom of the page, so the scrolling-route link is lifted clear of
-   that chrome. On those routes it only appears in a narrow window at the very end of the page
-   and may sit over a little of the last text; that is intended. On HOME it is a right-edge
-   tab, mid-low, clear of X's chrome entirely. */
+/* X's in-app browser floats a URL pill and post card over the bottom ~150px of the page.
+   Every page ends with the in-flow privacy link and then this much empty room, so the link
+   scrolls clear of that chrome. Static values only: nothing here changes while you scroll. */
 .shell {
-  --privacy-lift: calc(env(safe-area-inset-bottom, 0px) + 168px);
-  --privacy-link-h: 44px;
-  --privacy-clearance: calc(env(safe-area-inset-bottom, 0px) + 168px);
+  --chrome-reserve: calc(env(safe-area-inset-bottom, 0px) + 168px);
 }
 
-.privacy-spacer {
-  height: var(--privacy-clearance);
-}
-
-.privacy-sentinel {
-  height: 1px;
-  margin-top: -1px;
-  pointer-events: none;
-}
-
-.privacy-float {
-  position: fixed;
-  z-index: 40;
-  left: calc(env(safe-area-inset-left, 0px) + 24px);
-  bottom: var(--privacy-lift);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 4px;
-  color: var(--text);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-shadow:
-    0 0 6px var(--bg),
-    0 0 12px var(--bg);
-  background: none;
-  border: 0;
-  opacity: 0;
-  transform: scale(0.9);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.privacy-float.is-leaving {
-  animation: privacy-out 120ms ease-in both;
-}
-
-.privacy-float.is-shown {
-  opacity: 1;
-  transform: scale(1);
-  pointer-events: auto;
-  animation: privacy-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-.privacy-float:focus-visible {
-  opacity: 1;
-  transform: scale(1);
-  pointer-events: auto;
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.privacy-float:hover {
-  color: var(--accent);
+.privacy-end {
+  padding: 8px 22px var(--chrome-reserve);
 }
 
 .privacy-flag {
-  font-size: 14px;
+  font-size: 1em;
   letter-spacing: 0;
-  text-shadow: none;
-}
-
-@keyframes privacy-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes privacy-out {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-
-@keyframes privacy-fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes privacy-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.privacy-float.is-pinned {
-  left: auto;
-  right: 0;
-  top: max(12rem, calc(50% + 8px));
-  bottom: auto;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 12px 5px 14px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
-  text-shadow: none;
-  box-shadow: -8px 0 18px color-mix(in srgb, var(--bg) 70%, transparent);
-  transform: translateX(6px);
-  transform-origin: right center;
-  animation: none;
-}
-
-.privacy-float.is-pinned.is-shown,
-.privacy-float.is-pinned.is-leaving {
-  transform: translateX(6px);
-  animation: none;
-}
-
-.privacy-float.is-pinned .privacy-flag {
-  font-size: 13px;
-}
-
-.privacy-float.is-pinned .privacy-word {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.privacy-float.is-pinned:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 28%, transparent);
-}
-
-.privacy-float.is-pinned:focus-visible {
-  transform: translateX(0);
-  animation: none;
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
 }
 
 @media (min-width: 768px) {
   .shell {
-    --privacy-lift: calc(env(safe-area-inset-bottom, 0px) + 32px);
-    --privacy-clearance: calc(env(safe-area-inset-bottom, 0px) + 48px);
+    --chrome-reserve: calc(env(safe-area-inset-bottom, 0px) + 32px);
   }
 }
 
+/* Privacy link, in normal flow on every page (HOME: end of the hero spectrum block).
+   Dark: soft amber #f5b94a, 700. Light: Nardo blue-gray-black #33383f, 900.
+   16px is two steps up the 12px / 14px / 16px scale from the old 12px link. */
+.privacy-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  color: #f5b94a;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  text-underline-offset: 4px;
+  transition: color 160ms ease;
+}
+
+.privacy-inline:hover {
+  color: #ffd27a;
+  text-decoration: underline;
+}
+
+.privacy-inline:focus-visible {
+  color: #ffd27a;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+html[data-theme="light"] .privacy-inline {
+  color: #33383f;
+  font-weight: 900;
+  /* Plex Mono tops out at 700, so a hairline stroke gives light mode its extra-fat 900 look. */
+  -webkit-text-stroke: 0.45px currentColor;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+html[data-theme="light"] .privacy-inline:hover,
+html[data-theme="light"] .privacy-inline:focus-visible {
+  color: #22262c;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .privacy-float,
-  .privacy-float.is-shown,
-  .privacy-float:focus-visible {
-    transform: none;
-  }
-
-  .privacy-float.is-shown {
-    animation: privacy-fade 200ms linear both;
-  }
-
-  .privacy-float.is-leaving {
-    animation: privacy-fade-out 120ms linear both;
-  }
-
-  .privacy-float.is-pinned,
-  .privacy-float.is-pinned.is-shown,
-  .privacy-float.is-pinned.is-leaving,
-  .privacy-float.is-pinned:focus-visible {
-    transform: none;
-    animation: none;
+  .privacy-inline {
+    transition: none;
   }
 }
 
@@ -439,8 +306,10 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
 .theme-toggle {
   position: fixed;
   z-index: 30;
-  top: calc(env(safe-area-inset-top, 0px) + 70px);
-  right: calc(env(safe-area-inset-right, 0px) + 22px);
+  /* Fixed at the right end of the header row on every page and every screen size. Pure CSS:
+     no script measures or moves it, so it never jumps while the page scrolls or resizes. */
+  top: calc(env(safe-area-inset-top, 0px) + 7px);
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -461,8 +330,6 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
-  transform: translate3d(0, 0, 0);
-  transition: transform 240ms ease;
 }
 
 .theme-toggle-label {
@@ -497,15 +364,18 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   outline-offset: 3px;
 }
 
-@media (max-width: 860px) {
-  .theme-toggle {
-    top: calc(env(safe-area-inset-top, 0px) + 118px);
-  }
+/* Keep the header's own content out from under the pinned toggle. */
+.nav {
+  padding-right: calc(env(safe-area-inset-right, 0px) + 128px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle {
-    transition: none;
+@media (max-width: 860px) {
+  .nav {
+    padding-right: 22px;
+  }
+
+  .nav .brand-link {
+    margin-right: 100px;
   }
 }
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type { Metadata } from "next";
+import { HomePrivacyLink } from "../components/privacy-link";
 import { VariantFrame } from "../components/variant-frame";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function HomePage() {
             A business card for the electromagnetic domain, where the jamming is practice and the
             waterfall is drawn.
           </p>
+          <HomePrivacyLink />
         </div>
         <div className="lv4-stage" aria-hidden="true">
           <div className="lv4-cube">

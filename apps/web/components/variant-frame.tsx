@@ -18,7 +18,7 @@ export function VariantFrame({
   locked = false,
   children,
 }: {
-  variant: "lv1" | "lv2" | "lv3" | "lv4";
+  variant: "lv4";
   enter?: { href: string; label: string };
   surfaces?: boolean;
   /** HOME: one fixed, non-scrolling business-card screen. */
@@ -37,7 +37,7 @@ export function VariantFrame({
       {children}
       <footer className="lv-foot">
         <p>{TRAINING_DISCLAIMER}</p>
-        {/* Privacy lives in the global floating link (components/privacy-link.tsx), once per page. */}
+        {/* Privacy is one in-flow link per page (components/privacy-link.tsx). */}
         {surfaces ? (
           <nav aria-label="Surfaces">
             {SURFACES.map((link) => (

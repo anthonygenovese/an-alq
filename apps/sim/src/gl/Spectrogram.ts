@@ -45,6 +45,8 @@ export class Spectrogram {
   private rowsLoc: WebGLUniformLocation | null = null;
   private sample = new Float32Array(0);
   private rgba = new Uint8Array(0);
+  /** CPU copy of the whole ring, so a resize, theme flip, or context restore redraws at once. */
+  private ring = new Uint8ClampedArray(0);
   private draws: SignatureDraw[] = [];
   private noiseFloor = 0.1;
   private seed = 1;
@@ -64,11 +66,16 @@ export class Spectrogram {
   private themeObserver: MutationObserver | null = null;
   private retryTimer = 0;
   private retries = 0;
+  private resizeRaf = 0;
+  private lost = false;
+  private loseExt: { loseContext: () => void } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.onMotion = this.onMotion.bind(this);
     this.onContextLost = this.onContextLost.bind(this);
+    this.onContextRestored = this.onContextRestored.bind(this);
+    this.scheduleResize = this.scheduleResize.bind(this);
     this.resize = this.resize.bind(this);
     this.attachContext();
     this.attachResize();
@@ -84,10 +91,11 @@ export class Spectrogram {
     this.draws = drawsFromRound(round);
     this.sample = new Float32Array(this.bins);
     this.rgba = new Uint8Array(this.bins * 4);
+    this.ring = new Uint8ClampedArray(this.bins * ROWS * 4);
     this.head = 0;
     this.rowIndex = 0;
     this.acc = 0;
-    if (this.gl && this.texture) {
+    if (this.gl && this.texture && !this.lost) {
       this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
       this.gl.texImage2D(
         this.gl.TEXTURE_2D,
@@ -101,13 +109,7 @@ export class Spectrogram {
         null,
       );
     }
-    if (this.ctx2d) {
-      this.offscreen = document.createElement("canvas");
-      this.offscreen.width = this.bins;
-      this.offscreen.height = ROWS;
-      this.offctx = this.offscreen.getContext("2d", { alpha: false });
-      this.image = this.offctx?.createImageData(this.bins, ROWS) ?? null;
-    }
+    if (this.ctx2d) this.prepare2d();
     for (let i = 0; i < ROWS; i += 1) this.pushRow();
     this.draw();
   }
@@ -139,6 +141,8 @@ export class Spectrogram {
     this.destroyed = true;
     this.running = false;
     cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.resizeRaf);
+    this.resizeRaf = 0;
     window.clearTimeout(this.retryTimer);
     this.unbindResize?.();
     this.unbindResize = null;
@@ -146,7 +150,14 @@ export class Spectrogram {
     this.themeObserver?.disconnect();
     this.themeObserver = null;
     this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
     this.releaseGl();
+    // A real unmount detaches the canvas before passive cleanup runs. Give the
+    // context back now instead of waiting for GC, so route changes do not pile
+    // up live WebGL contexts. A Strict Mode re-run keeps the canvas attached
+    // and reuses the same context, so leave it alone then.
+    if (!this.canvas.isConnected) this.loseExt?.loseContext();
+    this.loseExt = null;
   }
 
   private attachContext(): void {
@@ -160,10 +171,23 @@ export class Spectrogram {
         desynchronized: true,
         preserveDrawingBuffer: false,
       });
-      if (gl && this.initGl(gl)) {
-        this.gl = gl;
+      if (gl) {
         this.canvas.addEventListener("webglcontextlost", this.onContextLost);
-        return;
+        this.canvas.addEventListener("webglcontextrestored", this.onContextRestored);
+        this.loseExt = gl.getExtension("WEBGL_lose_context");
+        if (gl.isContextLost()) {
+          // Handed a context that is already lost. Wait for webglcontextrestored.
+          this.gl = gl;
+          this.lost = true;
+          return;
+        }
+        if (this.initGl(gl)) {
+          this.gl = gl;
+          return;
+        }
+        this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+        this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
+        this.loseExt = null;
       }
     } catch {
       this.gl = null;
@@ -179,28 +203,73 @@ export class Spectrogram {
       this.ctx2d = null;
     }
     if (!this.ctx2d || this.bins < 1) return;
-    this.offscreen = document.createElement("canvas");
-    this.offscreen.width = this.bins;
-    this.offscreen.height = ROWS;
-    this.offctx = this.offscreen.getContext("2d", { alpha: false });
-    this.image = this.offctx?.createImageData(this.bins, ROWS) ?? null;
+    this.prepare2d();
   }
 
+  /** 2D path. The ImageData shares the ring's buffer, so pushRow fills both. */
+  private prepare2d(): void {
+    if (!this.offscreen || this.offscreen.width !== this.bins) {
+      this.offscreen = document.createElement("canvas");
+      this.offscreen.width = this.bins;
+      this.offscreen.height = ROWS;
+      this.offctx = this.offscreen.getContext("2d", { alpha: false });
+    }
+    if (this.ring.length !== this.bins * ROWS * 4) {
+      this.ring = new Uint8ClampedArray(this.bins * ROWS * 4);
+    }
+    this.image = this.bins > 0 ? new ImageData(this.ring, this.bins, ROWS) : null;
+  }
+
+  /**
+   * A canvas that already holds a WebGL context can never hand out a 2D one,
+   * so falling back to 2D here only ever produced a blank canvas. Keep the
+   * context, stop drawing, and rebuild on webglcontextrestored.
+   */
   private onContextLost(event: Event): void {
     event.preventDefault();
-    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
-    this.releaseGl();
-    this.attach2d();
-    this.draw();
+    this.lost = true;
+    this.program = null;
+    this.texture = null;
+    this.buffer = null;
+  }
+
+  private onContextRestored(): void {
+    const gl = this.gl;
+    if (!gl || this.destroyed) return;
+    this.lost = false;
+    if (!this.initGl(gl)) return;
+    this.uploadRing();
+    this.retries = 0;
+    this.resize();
+  }
+
+  /** Re-upload every retained row, for a restored context. */
+  private uploadRing(): void {
+    const gl = this.gl;
+    if (!gl || !this.texture || this.lost || this.bins < 1) return;
+    gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      this.bins,
+      ROWS,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array(this.ring.buffer, this.ring.byteOffset, this.ring.byteLength),
+    );
   }
 
   private releaseGl(): void {
     const gl = this.gl;
     this.gl = null;
     if (!gl) return;
-    if (this.texture) gl.deleteTexture(this.texture);
-    if (this.buffer) gl.deleteBuffer(this.buffer);
-    if (this.program) gl.deleteProgram(this.program);
+    if (!this.lost && !gl.isContextLost()) {
+      if (this.texture) gl.deleteTexture(this.texture);
+      if (this.buffer) gl.deleteBuffer(this.buffer);
+      if (this.program) gl.deleteProgram(this.program);
+    }
     this.texture = null;
     this.buffer = null;
     this.program = null;
@@ -213,7 +282,7 @@ export class Spectrogram {
       typeof window.visualViewport.addEventListener === "function"
         ? window.visualViewport
         : null;
-    this.unbindResize = bindCanvasResize(this.canvas, () => this.resize(), {
+    this.unbindResize = bindCanvasResize(this.canvas, this.scheduleResize, {
       ResizeObserver:
         typeof ResizeObserver === "function"
           ? (ResizeObserver as unknown as new (callback: () => void) => {
@@ -323,8 +392,11 @@ export class Spectrogram {
       this.rgba[offset + 2] = b;
       this.rgba[offset + 3] = 255;
     }
+    if (this.ring.length === this.bins * ROWS * 4) {
+      this.ring.set(this.rgba, this.head * this.bins * 4);
+    }
     const gl = this.gl;
-    if (gl && this.texture) {
+    if (gl && this.texture && !this.lost) {
       gl.bindTexture(gl.TEXTURE_2D, this.texture);
       gl.texSubImage2D(
         gl.TEXTURE_2D,
@@ -337,10 +409,6 @@ export class Spectrogram {
         gl.UNSIGNED_BYTE,
         this.rgba,
       );
-    } else if (this.image) {
-      const pixels = this.image.data;
-      const stride = this.bins * 4;
-      pixels.set(this.rgba, this.head * stride);
     }
     this.head = (this.head + 1) % ROWS;
     this.rowIndex += 1;
@@ -349,7 +417,8 @@ export class Spectrogram {
   private draw(): void {
     const newest = (this.head - 1 + ROWS) % ROWS;
     const gl = this.gl;
-    if (gl && this.program && this.texture) {
+    if (gl) {
+      if (this.lost || !this.program || !this.texture) return;
       gl.useProgram(this.program);
       gl.bindTexture(gl.TEXTURE_2D, this.texture);
       if (this.newestLoc) gl.uniform1f(this.newestLoc, newest);
@@ -363,6 +432,19 @@ export class Spectrogram {
     this.offctx.putImageData(image, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.offscreen, 0, 0, this.canvas.width, this.canvas.height);
+  }
+
+  /**
+   * iOS in-app browsers fire resize, visualViewport, and ResizeObserver in
+   * bursts. Coalesce them to one resize per frame. Until then the old bitmap
+   * is only stretched, never cleared.
+   */
+  private scheduleResize(): void {
+    if (this.resizeRaf || this.destroyed) return;
+    this.resizeRaf = requestAnimationFrame(() => {
+      this.resizeRaf = 0;
+      if (!this.destroyed) this.resize();
+    });
   }
 
   private resize(): void {
@@ -380,7 +462,8 @@ export class Spectrogram {
       this.canvas.width = size.width;
       this.canvas.height = size.height;
     }
-    if (this.gl) this.gl.viewport(0, 0, size.width, size.height);
+    if (this.gl && !this.lost) this.gl.viewport(0, 0, size.width, size.height);
+    // Setting width or height clears the bitmap. Repaint from the ring in the same task.
     this.draw();
   }
 

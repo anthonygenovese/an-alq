@@ -24,17 +24,26 @@ export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallPro
     label: formatMhz(round.display.startMhz + (round.display.stopMhz - round.display.startMhz) * t),
   }));
 
+  const roundRef = useRef(round);
+  roundRef.current = round;
+
+  // One Spectrogram (and one WebGL context) per mounted canvas. A new round or
+  // node entry swaps the data in place instead of tearing the context down.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const scope = new Spectrogram(canvas);
     scopeRef.current = scope;
-    scope.setRound(round);
+    scope.setRound(roundRef.current);
     scope.start();
     return () => {
       scope.destroy();
       scopeRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    scopeRef.current?.setRound(round);
   }, [round]);
 
   useEffect(() => {

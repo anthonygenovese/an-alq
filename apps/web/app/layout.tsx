@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
-import { PrivacyLink } from "../components/privacy-link";
 import { SiteNav } from "../components/site-nav";
 import { ThemeToggle } from "../components/theme-toggle";
 import { themeBootScript } from "../theme";
@@ -34,7 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="shell">
           <SiteNav />
           <div className="shell-main">{children}</div>
-          <PrivacyLink />
+          <footer className="site-footer">
+            <Link href="/privacy">Privacy</Link>
+          </footer>
         </div>
         <Analytics />
       </body>

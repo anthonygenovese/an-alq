@@ -633,10 +633,10 @@ html[data-webview="instagram"] .lv4-face.face-drawn {
   display: grid;
 }
 
-/* HOME is a locked, non-scrolling business card (docs/design/privacy-link.md). Everything fits
-   one viewport above the pinned privacy link, which sits above X's bottom chrome. The cube still
-   overlaps the training-simulation disclaimer. On short screens type, spacing and the cube
-   scale with the viewport height instead of scrolling. */
+/* HOME is a locked, non-scrolling business card. The card fits one viewport, and the site
+   footer (the only Privacy link) stays in the last grid row. The cube still overlaps the
+   training-simulation disclaimer. On short screens type, spacing and the cube scale with
+   the viewport height instead of scrolling. */
 html:has(.lv-locked),
 body:has(.lv-locked) {
   height: 100%;
@@ -649,8 +649,7 @@ body:has(.lv-locked) .shell {
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
-  grid-template-rows: auto minmax(0, 1fr);
-  padding-bottom: calc(var(--privacy-lift) + var(--privacy-link-h) + 8px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 body:has(.lv-locked) .shell-main {

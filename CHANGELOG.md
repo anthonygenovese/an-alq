@@ -2,6 +2,21 @@
 
 Release pull requests are opened by release-please from conventional commits on `main`. See [docs/RELEASE.md](docs/RELEASE.md).
 
+## [0.10.0](https://github.com/anthonygenovese/an-alq/compare/an-alq-v0.9.0...an-alq-v0.10.0) (2026-11-29)
+
+
+### Features
+
+* **sim:** waterfall play-mode developer option (start, once, inview, hold) ([#59](https://github.com/anthonygenovese/an-alq/issues/59)) ([8883309](https://github.com/anthonygenovese/an-alq/commit/88833093226990d55d85716bb3bbbc8479a72384))
+* **web:** add a simulated screenshot intro on the range ([#60](https://github.com/anthonygenovese/an-alq/issues/60)) ([2db73c8](https://github.com/anthonygenovese/an-alq/commit/2db73c851d7237b8cb05432203d4f41aba3cd282))
+
+
+### Bug Fixes
+
+* **web:** keep the range waterfall drawing through the intro ([#63](https://github.com/anthonygenovese/an-alq/issues/63)) ([603e575](https://github.com/anthonygenovese/an-alq/commit/603e57581fbf0ad14b49bde4f3bcfa1211518565))
+* **web:** remove duplicate privacy link ([9af914d](https://github.com/anthonygenovese/an-alq/commit/9af914dda02c0933b591f41929e475560d1b7484))
+* **web:** remove duplicate privacy link ([75b7751](https://github.com/anthonygenovese/an-alq/commit/75b77515dea47fd6fef10eefd2af6d4e78c44b57))
+
 ## [0.9.0](https://github.com/anthonygenovese/an-alq/compare/an-alq-v0.8.0...an-alq-v0.9.0) (2026-11-29)
 
 

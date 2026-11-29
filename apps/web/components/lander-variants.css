@@ -479,3 +479,100 @@ body:has(.lv-locked) .shell-main {
     line-height: 1.4;
   }
 }
+
+/* Home hero variant A2 — oversized right-bleed headline.
+   Only the h1 typography and the overflow clip needed to hang "electromagnetic"
+   off the right edge without a horizontal scrollbar. Cube, disclaimer, kicker,
+   subhead, and Enter the node stay as they are.
+   min-width: 0 / minmax(0, …) are load-bearing: without them the unbreakable
+   word inflates the grid and clip hides Enter the node and the subhead.
+
+   Overflow: use clip, not hidden. hidden on html/body makes a scroll container
+   that breaks the position: fixed theme toggle. CSS Overflow also computes
+   overflow-x: clip to hidden if the other axis is hidden (as .lv-locked sets
+   on the root), so clip cannot live on html/body without also locking
+   overflow-y and trapping the in-flow privacy link below the first desktop
+   viewport. Horizontal clip is therefore applied on .shell / .lv (a contained
+   wrapper), and the root is allowed to grow and scroll vertically. */
+html:has(.lv4-hero.hero-bleed),
+html:has(.lv4-hero.hero-bleed) body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: visible;
+  overflow-y: visible;
+}
+
+html:has(.lv4-hero.hero-bleed) .shell,
+html:has(.lv4-hero.hero-bleed) .shell-main,
+html:has(.lv4-hero.hero-bleed) .lv {
+  overflow-x: clip;
+  overflow-y: clip;
+}
+
+/* Let the locked business-card shell grow when the A2 headline is taller than
+   the first viewport, so privacy, the subhead, the cube, and the disclaimer
+   remain reachable. Pages that already fit (mobile 844) will not scroll. */
+html:has(.lv4-hero.hero-bleed) .shell {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-rows: auto auto auto auto;
+}
+
+html:has(.lv4-hero.hero-bleed) .lv4.lv-locked {
+  height: auto;
+}
+
+html:has(.lv4-hero.hero-bleed) .lv4-hero {
+  grid-template-columns: minmax(0, 1.2fr) auto;
+}
+
+@media (max-width: 860px) {
+  html:has(.lv4-hero.hero-bleed) .lv4-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hero-bleed .lv4-copy,
+.hero-bleed .lv4-copy h1,
+.hero-bleed .lv-sub,
+.hero-bleed .lv-foot,
+.hero-bleed .lv-tools {
+  min-width: 0;
+}
+
+.hero-bleed .lv4-copy h1 {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  font-weight: 700;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.hero-bleed-a2 .lv4-copy h1 {
+  font-size: clamp(60px, 15.55vw, 228px);
+  letter-spacing: -0.085em;
+  line-height: 0.78;
+}
+
+@media (min-width: 861px) {
+  .hero-bleed-a2 .lv4-copy h1 {
+    font-size: clamp(220px, 15.85vw, 232px);
+  }
+}
+
+/* iOS 15 and below have no overflow: clip. Do not fall back to overflow-x: hidden
+   on html/body (that breaks the fixed theme toggle). Clip the hanging glyphs on
+   the hero only, a contained wrapper, so the toggle stays free. */
+@supports not (overflow: clip) {
+  html:has(.lv4-hero.hero-bleed) .shell,
+  html:has(.lv4-hero.hero-bleed) .shell-main,
+  html:has(.lv4-hero.hero-bleed) .lv,
+  html:has(.lv4-hero.hero-bleed) .lv4-hero {
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+}

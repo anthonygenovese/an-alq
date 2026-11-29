@@ -19,7 +19,7 @@ export default function HomePage() {
       locked
       enter={{ href: "/map", label: "Enter the node" }}
     >
-      <section className="lv4-hero">
+      <section className="lv4-hero hero-bleed hero-bleed-a2">
         <div className="lv4-copy lv4-punch">
           <p className="lv-kicker">AN-ALQ</p>
           <h1>Dominate the electromagnetic spectrum.</h1>

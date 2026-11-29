@@ -15,15 +15,18 @@ export function VariantFrame({
   variant,
   enter,
   surfaces = true,
+  locked = false,
   children,
 }: {
   variant: "lv1" | "lv2" | "lv3" | "lv4";
   enter?: { href: string; label: string };
   surfaces?: boolean;
+  /** HOME: one fixed, non-scrolling business-card screen. */
+  locked?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className={`lv ${variant}`}>
+    <main className={locked ? `lv ${variant} lv-locked` : `lv ${variant}`}>
       {enter ? (
         <div className="lv-tools">
           <Link className="lv-enter" href={enter.href}>
@@ -34,16 +37,16 @@ export function VariantFrame({
       {children}
       <footer className="lv-foot">
         <p>{TRAINING_DISCLAIMER}</p>
-        <nav aria-label={surfaces ? "Surfaces and privacy" : "Privacy"}>
-          {surfaces
-            ? SURFACES.map((link) => (
-                <Link key={link.href} href={link.href}>
-                  {link.label}
-                </Link>
-              ))
-            : null}
-          <Link href="/privacy">Privacy</Link>
-        </nav>
+        {/* Privacy lives in the global floating link (components/privacy-link.tsx), once per page. */}
+        {surfaces ? (
+          <nav aria-label="Surfaces">
+            {SURFACES.map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </footer>
     </main>
   );

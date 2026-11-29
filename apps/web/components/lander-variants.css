@@ -41,18 +41,15 @@ html[data-theme="light"] body:has(.lv) {
 }
 
 body:has(.lv) .shell,
-body:has(.lv) .nav,
-body:has(.lv) .site-footer {
+body:has(.lv) .nav {
   background: var(--bg);
 }
 
-body:has(.lv) .nav,
-body:has(.lv) .site-footer {
+body:has(.lv) .nav {
   border-color: var(--line);
 }
 
-body:has(.lv) .brand-sub,
-body:has(.lv) .site-footer {
+body:has(.lv) .brand-sub {
   color: var(--muted);
 }
 
@@ -634,4 +631,128 @@ html[data-webview="instagram"] .lv4-face {
 
 html[data-webview="instagram"] .lv4-face.face-drawn {
   display: grid;
+}
+
+/* HOME is a locked, non-scrolling business card (docs/design/privacy-link.md). Everything fits
+   one viewport above the pinned privacy link, which sits above X's bottom chrome. The cube still
+   overlaps the training-simulation disclaimer. On short screens type, spacing and the cube
+   scale with the viewport height instead of scrolling. */
+html:has(.lv-locked),
+body:has(.lv-locked) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body:has(.lv-locked) .shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-bottom: calc(var(--privacy-lift) + var(--privacy-link-h) + 8px);
+}
+
+body:has(.lv-locked) .shell-main {
+  min-height: 0;
+}
+
+.lv4.lv-locked {
+  height: 100%;
+  min-height: 0;
+  padding-top: clamp(8px, 3dvh, 12vh);
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 860px) {
+  .lv4.lv-locked {
+    --cube: clamp(84px, 15dvh, 140px);
+  }
+
+  .lv-locked .lv-tools {
+    margin-bottom: clamp(2px, 1dvh, 12px);
+  }
+
+  .lv-locked .lv-kicker {
+    margin-bottom: clamp(4px, 1dvh, 12px);
+  }
+
+  .lv-locked h1 {
+    font-size: clamp(28px, min(11.8vw, 6.2dvh), 52px);
+  }
+
+  .lv-locked .lv-sub {
+    margin-top: clamp(6px, 1.6dvh, 18px);
+    font-size: clamp(13px, 1.9dvh, 16px);
+  }
+
+  .lv-locked .lv4-hero {
+    gap: clamp(8px, 2.6dvh, 48px);
+  }
+
+  .lv-locked .lv4-stage {
+    width: var(--cube);
+    height: var(--cube);
+  }
+
+  .lv-locked .lv4-face.face-drawn {
+    transform: rotateY(0deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .lv-locked .lv4-face.face-lit {
+    transform: rotateY(180deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .lv-locked .lv4-face.face-node {
+    transform: rotateY(90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .lv-locked .lv4-face.face-demo {
+    transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .lv-locked .lv4-face.face-range {
+    transform: rotateX(90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .lv-locked .lv4-face.face-map {
+    transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2));
+  }
+
+  .lv-locked .lv-foot {
+    padding-top: clamp(8px, 2dvh, 18px);
+  }
+
+  .lv-locked .lv-foot p {
+    margin-bottom: 0;
+    font-size: clamp(11px, 1.6dvh, 12px);
+  }
+}
+
+/* Short phones (iPhone SE class, 667px and under): tighten further so nothing scrolls. */
+@media (max-width: 860px) and (max-height: 720px) {
+  .lv4.lv-locked {
+    --cube: clamp(72px, 12dvh, 100px);
+    padding-top: 6px;
+  }
+
+  .lv-locked h1 {
+    font-size: clamp(28px, min(11.8vw, 4.8dvh), 40px);
+  }
+
+  .lv-locked .lv-sub {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .lv-locked .lv4-hero {
+    gap: 6px;
+  }
+
+  .lv-locked .lv-foot p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
 }

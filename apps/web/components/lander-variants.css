@@ -636,11 +636,15 @@ html[data-webview="instagram"] .lv4-face.face-drawn {
 /* HOME is a locked, non-scrolling business card. The card fits one viewport, and the site
    footer (the only Privacy link) stays in the last grid row. The cube still overlaps the
    training-simulation disclaimer. On short screens type, spacing and the cube scale with
-   the viewport height instead of scrolling. */
+   the viewport height instead of scrolling.
+   overflow: clip keeps that lock. hidden is only the fallback for engines that do not
+   know clip. hidden on html, body, or .shell would be a scroll container and .nav
+   could not stick. */
 html:has(.lv-locked),
 body:has(.lv-locked) {
   height: 100%;
   overflow: hidden;
+  overflow: clip;
   overscroll-behavior: none;
 }
 
@@ -649,6 +653,7 @@ body:has(.lv-locked) .shell {
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
+  overflow: clip;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 

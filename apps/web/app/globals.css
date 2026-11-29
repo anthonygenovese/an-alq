@@ -131,13 +131,23 @@ input {
   padding-left: 1.1rem;
 }
 
+/* Pinned to the viewport while the page scrolls. In normal flow (not fixed), so the
+   57px bar still occupies its grid row and calc(100dvh - 57px) keeps adding up.
+   z-index sits above page content and the waterfall canvas, and under the theme
+   toggle (30) and the range intro overlays (40-50). */
 .nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 14px 22px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .brand-link {
@@ -191,8 +201,10 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   border-color: var(--accent-edge);
 }
 
+/* 57px is the header bar without a notch. Safe-area padding is added on .nav and
+   removed here, so the two still sum to one viewport and a notch does not open a gap. */
 .shell-main .app {
-  min-height: calc(100dvh - 57px);
+  min-height: calc(100dvh - 57px - env(safe-area-inset-top, 0px));
 }
 
 .landing {

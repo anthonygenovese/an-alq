@@ -9,6 +9,7 @@ import {
   introStepMs,
   nextIntroStep,
   plainHeat,
+  rangeWaterfallHeld,
   readIntroSeen,
   shouldPlayIntro,
   waterfallHeld,
@@ -22,8 +23,14 @@ test("the intro walks wait, recenter, disclaimer, pause, den, then live", () => 
     seen.push(nextIntroStep(seen[seen.length - 1] ?? "live"));
   }
   assert.deepEqual(seen, [...INTRO_STEPS]);
-  assert.equal(waterfallHeld("den"), true);
-  assert.equal(waterfallHeld("live"), false);
+  for (const step of INTRO_STEPS) assert.equal(waterfallHeld(step), false);
+});
+
+test("the waterfall draws on a first visit, a repeat visit, and ?intro=1", () => {
+  assert.equal(rangeWaterfallHeld({ seen: false, replay: false }), false);
+  assert.equal(rangeWaterfallHeld({ seen: true, replay: false }), false);
+  assert.equal(rangeWaterfallHeld({ seen: false, replay: true }), false);
+  assert.equal(rangeWaterfallHeld({ seen: true, replay: true }), false);
 });
 
 test("timings match the brief, and reduced motion cuts the scroll", () => {

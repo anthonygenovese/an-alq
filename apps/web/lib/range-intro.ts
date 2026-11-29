@@ -46,9 +46,24 @@ export function introStepMs(step: IntroStep, reducedMotion: boolean): number {
   return INTRO_TIMINGS_MS.den;
 }
 
-/** The synthetic waterfall stays gated until the den beat has finished. */
+/**
+ * The intro never gates the spectrogram. Every beat, including the den, leaves the
+ * canvas drawing. Holding it left a blank default bitmap until the sequence ended.
+ */
 export function waterfallHeld(step: IntroStep): boolean {
-  return step !== "live";
+  // The beat is accepted so callers can ask per step. None of them stop the canvas.
+  void step;
+  return false;
+}
+
+/**
+ * First visit, a later visit, and `?intro=1` all draw. The intro may overlay the
+ * page, but it does not stop the waterfall.
+ */
+export function rangeWaterfallHeld(input: { seen: boolean; replay: boolean }): boolean {
+  void input.seen;
+  void input.replay;
+  return false;
 }
 
 export function shouldPlayIntro(seen: boolean, replay: boolean): boolean {

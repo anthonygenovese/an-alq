@@ -2,15 +2,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, type Ref } from "react";
 import {
   PRIVACY_HIDE_BEYOND_PX,
   PRIVACY_SHOW_WITHIN_PX,
   bottomRootMargin,
   homeTabChromeReserve,
   homeTabTop,
+  isNodeRoute,
   isPinnedRoute,
+  isRelayRoute,
   nextPrivacyVisibility,
   pulseAllowed,
 } from "../lib/privacy-reveal";
@@ -45,15 +47,46 @@ function placeHomeTab(link: HTMLAnchorElement): void {
   link.style.top = `${top}px`;
 }
 
+function PrivacyAnchor({
+  className,
+  linkRef,
+  variant,
+}: {
+  className: string;
+  linkRef?: Ref<HTMLAnchorElement>;
+  variant: "pinned" | "float" | "inline" | "node";
+}) {
+  return (
+    <Link
+      ref={linkRef}
+      href="/privacy"
+      className={className}
+      aria-label="Privacy"
+      data-privacy-link=""
+      data-privacy-variant={variant}
+    >
+      <span className="privacy-flag" aria-hidden="true">
+        🇺🇸
+      </span>
+      <span className="privacy-word">Privacy</span>
+    </Link>
+  );
+}
+
 /**
  * The one privacy link on every page. On HOME, the locked business-card screen, it is a slim
- * vertical tab on the right edge, mid-low, and a thumb drag peeks it out. On every other route
- * a 1px sentinel at the end of the page reveals the floating bottom link in a narrow window,
- * through IntersectionObserver, clear of in-app browser chrome. No scroll listener.
+ * vertical tab on the right edge, mid-low, and a thumb drag peeks it out. On RELAY it sits in
+ * document flow below the last card. On a node detail view (`/range?node=`) it lands in the
+ * current viewport after a crawl. On every other scrolling route a 1px sentinel at the end of
+ * the page reveals the floating bottom link in a narrow window, through IntersectionObserver,
+ * clear of in-app browser chrome. No scroll listener.
  */
-export function PrivacyLink() {
+function PrivacyLinkInner() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const pinned = isPinnedRoute(pathname);
+  const inline = isRelayRoute(pathname);
+  const node = isNodeRoute(pathname, searchParams.get("node"));
   const sentinelRef = useRef<HTMLDivElement>(null);
   const linkRef = useRef<HTMLAnchorElement>(null);
   const [revealed, setRevealed] = useState(false);
@@ -62,7 +95,7 @@ export function PrivacyLink() {
   const revealedRef = useRef(false);
 
   useEffect(() => {
-    if (pinned) return;
+    if (pinned || inline || node) return;
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
     if (typeof IntersectionObserver !== "function") {
@@ -96,7 +129,73 @@ export function PrivacyLink() {
       setRevealed(false);
       setHasShown(false);
     };
-  }, [pinned, pathname]);
+  }, [pinned, inline, node, pathname]);
+
+  // RELAY: the in-flow link plays its entrance once, the first time it scrolls into view, and
+  // then stays. It never hides.
+  useEffect(() => {
+    if (!inline) return;
+    const link = linkRef.current;
+    if (!link) return;
+    if (typeof IntersectionObserver !== "function") {
+      setRevealed(true);
+      setHasShown(true);
+      return;
+    }
+    const watch = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry?.isIntersecting) return;
+        setRevealed(true);
+        setHasShown(true);
+        watch.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    watch.observe(link);
+    return () => {
+      watch.disconnect();
+      setRevealed(false);
+      setHasShown(false);
+    };
+  }, [inline, pathname]);
+
+  // Node detail: once the user has scrolled down, land the link in the current viewport.
+  // Hide it again only if they return to the very top. Observes the site nav, not a scroll
+  // listener, and is idle on every other route.
+  useEffect(() => {
+    if (!node) return;
+    const nav = document.querySelector(".nav");
+    if (!nav) {
+      setRevealed(true);
+      setHasShown(true);
+      return;
+    }
+    if (typeof IntersectionObserver !== "function") {
+      setRevealed(true);
+      setHasShown(true);
+      return;
+    }
+    const watch = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        const next = !entry.isIntersecting;
+        if (next === revealedRef.current) return;
+        revealedRef.current = next;
+        setRevealed(next);
+        if (next) setHasShown(true);
+      },
+      { rootMargin: "-40px 0px 0px 0px", threshold: 0 },
+    );
+    watch.observe(nav);
+    return () => {
+      watch.disconnect();
+      revealedRef.current = false;
+      setRevealed(false);
+      setHasShown(false);
+    };
+  }, [node, pathname]);
 
   // HOME does not scroll, so a nudge or drag peeks the edge tab to show it is pinned there.
   // Passive listeners only: taps and the drag itself are never prevented.
@@ -147,37 +246,55 @@ export function PrivacyLink() {
     };
   }, [pinned]);
 
+  const variant = pinned ? "pinned" : inline ? "inline" : node ? "node" : "float";
   const shown = pinned || revealed;
-  const leaving = !shown && hasShown;
+  const leaving = !shown && hasShown && !inline;
   const className = [
     "privacy-float",
     pinned ? "is-pinned" : "",
+    inline ? "is-inline" : "",
+    node ? "is-node" : "",
     shown ? "is-shown" : "",
     leaving ? "is-leaving" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
+  if (pinned) {
+    return <PrivacyAnchor className={className} linkRef={linkRef} variant="pinned" />;
+  }
+
+  if (inline) {
+    return (
+      <div className="privacy-inline-slot">
+        <PrivacyAnchor className={className} linkRef={linkRef} variant="inline" />
+      </div>
+    );
+  }
+
   return (
     <>
-      {pinned ? null : (
+      {node ? null : (
         <>
           <div className="privacy-spacer" aria-hidden="true" />
           <div ref={sentinelRef} className="privacy-sentinel" aria-hidden="true" />
         </>
       )}
-      <Link
-        ref={linkRef}
-        href="/privacy"
-        className={className}
-        aria-label="Privacy"
-        data-privacy-link=""
-      >
-        <span className="privacy-flag" aria-hidden="true">
-          🇺🇸
-        </span>
-        <span className="privacy-word">Privacy</span>
-      </Link>
+      <PrivacyAnchor className={className} linkRef={linkRef} variant={variant} />
     </>
+  );
+}
+
+function HomeTabFallback() {
+  const pathname = usePathname();
+  if (!isPinnedRoute(pathname)) return null;
+  return <PrivacyAnchor className="privacy-float is-pinned is-shown" variant="pinned" />;
+}
+
+export function PrivacyLink() {
+  return (
+    <Suspense fallback={<HomeTabFallback />}>
+      <PrivacyLinkInner />
+    </Suspense>
   );
 }

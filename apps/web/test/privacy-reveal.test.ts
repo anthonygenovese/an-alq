@@ -7,7 +7,9 @@ import {
   bottomRootMargin,
   homeTabChromeReserve,
   homeTabTop,
+  isNodeRoute,
   isPinnedRoute,
+  isRelayRoute,
   nextPrivacyVisibility,
   pulseAllowed,
 } from "../lib/privacy-reveal.ts";
@@ -89,4 +91,21 @@ test("HOME tab never sits in the chrome reserve, even if the toggle is low", () 
 test("desktop chrome reserve is the 32px lift", () => {
   assert.equal(homeTabChromeReserve(390), 168);
   assert.equal(homeTabChromeReserve(768), 32);
+});
+
+test("RELAY is the inline privacy route", () => {
+  assert.equal(isRelayRoute("/relay"), true);
+  for (const route of ["/", "/range", "/tiers", "/map", "/privacy", null]) {
+    assert.equal(isRelayRoute(route), false);
+  }
+});
+
+test("a node detail view is /range with a node id", () => {
+  assert.equal(isNodeRoute("/range", "open-ear"), true);
+  assert.equal(isNodeRoute("/range", "tdoa-lines"), true);
+  assert.equal(isNodeRoute("/range", ""), false);
+  assert.equal(isNodeRoute("/range", null), false);
+  assert.equal(isNodeRoute("/", "open-ear"), false);
+  assert.equal(isNodeRoute("/relay", "open-ear"), false);
+  assert.equal(isNodeRoute("/tiers", "open-ear"), false);
 });

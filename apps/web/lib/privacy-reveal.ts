@@ -74,3 +74,19 @@ export function homeTabTop(layout: HomeTabLayout): number {
 export function homeTabChromeReserve(width: number): number {
   return width >= 768 ? PRIVACY_TAB_CHROME_RESERVE_DESKTOP_PX : PRIVACY_TAB_CHROME_RESERVE_PX;
 }
+
+/** RELAY keeps the privacy link in document flow, below the last card. */
+export function isRelayRoute(pathname: string | null | undefined): boolean {
+  return pathname === "/relay";
+}
+
+/**
+ * A node detail view opened from the map (or a range/tiers entry) is `/range?node=…`.
+ * Plain `/range` is not a node view.
+ */
+export function isNodeRoute(
+  pathname: string | null | undefined,
+  nodeId: string | null | undefined,
+): boolean {
+  return pathname === "/range" && typeof nodeId === "string" && nodeId.length > 0;
+}

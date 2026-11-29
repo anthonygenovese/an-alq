@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: MIT
+/**
+ * iOS WebKit caps canvas backing stores (about 16.7M pixels each, plus a
+ * shared budget) and paints an over-budget canvas blank. Stay far below it.
+ */
+export const MAX_CANVAS_PIXELS = 4_194_304;
 
 /** A usable device pixel ratio. Zero, NaN, and missing values fall back to 1. */
 export function safeDevicePixelRatio(value: number | undefined): number {
@@ -19,7 +24,9 @@ export function canvasPixelSize(
   ) {
     return null;
   }
-  const dpr = safeDevicePixelRatio(devicePixelRatio);
+  let dpr = safeDevicePixelRatio(devicePixelRatio);
+  const area = clientWidth * clientHeight * dpr * dpr;
+  if (area > MAX_CANVAS_PIXELS) dpr *= Math.sqrt(MAX_CANVAS_PIXELS / area);
   return {
     width: Math.max(1, Math.floor(clientWidth * dpr)),
     height: Math.max(1, Math.floor(clientHeight * dpr)),

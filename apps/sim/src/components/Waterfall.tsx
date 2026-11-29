@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: MIT
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { drawsFromRound } from "../engine/signature.js";
 import type { TrainingRound } from "../engine/types.js";
 import { formatMhz } from "../format.js";
 import { Spectrogram } from "../gl/Spectrogram.js";
+import {
+  COUNTDOWN_FROM,
+  COUNTDOWN_STEP_MS,
+  readWaterfallMode,
+  type WaterfallPlayMode,
+} from "../gl/play-mode.js";
 
 interface WaterfallProps {
   round: TrainingRound;
@@ -26,6 +33,14 @@ export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallPro
 
   const roundRef = useRef(round);
   roundRef.current = round;
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<WaterfallPlayMode>("loop");
+  const [animating, setAnimating] = useState(false);
+  const [played, setPlayed] = useState(false);
+  const [count, setCount] = useState<number | null>(null);
+  const [announce, setAnnounce] = useState("");
+  const [holdUsed, setHoldUsed] = useState(false);
+  const countdownTimer = useRef(0);
 
   // One Spectrogram (and one WebGL context) per mounted canvas. A new round or
   // node entry swaps the data in place instead of tearing the context down.
@@ -34,9 +49,17 @@ export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallPro
     if (!canvas) return;
     const scope = new Spectrogram(canvas);
     scopeRef.current = scope;
+    // Developer option: ?waterfall=loop|start|once|inview|hold (see play-mode.ts).
+    const { mode: chosen } = readWaterfallMode();
+    setMode(chosen);
+    scope.setActivityListener((running) => {
+      setAnimating(running);
+      if (running) setPlayed(true);
+    });
     scope.setRound(roundRef.current);
-    scope.start();
+    scope.setMode(chosen);
     return () => {
+      window.clearTimeout(countdownTimer.current);
       scope.destroy();
       scopeRef.current = null;
     };
@@ -46,6 +69,96 @@ export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallPro
     scopeRef.current?.setRound(round);
   }, [round]);
 
+  // Start / Replay: 3-2-1, then one pass. The final frame then stays on screen.
+  const runCountdown = useCallback(() => {
+    if (count !== null) return;
+    window.clearTimeout(countdownTimer.current);
+    const tick = (n: number) => {
+      if (n <= 0) {
+        setCount(null);
+        setAnnounce("Playing");
+        scopeRef.current?.play();
+        return;
+      }
+      setCount(n);
+      setAnnounce(String(n));
+      countdownTimer.current = window.setTimeout(() => tick(n - 1), COUNTDOWN_STEP_MS);
+    };
+    tick(COUNTDOWN_FROM);
+  }, [count]);
+
+  // inview: one pass when about half the waterfall is visible. Scrolling away and back does
+  // not replay; leaving the page (tab hidden) and returning does, as does a tap.
+  useEffect(() => {
+    if (mode !== "inview") return;
+    const plot = plotRef.current;
+    if (!plot || typeof IntersectionObserver !== "function") {
+      scopeRef.current?.play();
+      return;
+    }
+    let armed = true;
+    let visible = false;
+    const fire = () => {
+      if (!armed || !visible) return;
+      armed = false;
+      scopeRef.current?.play();
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        fire();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(plot);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") armed = true;
+      else fire();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [mode]);
+
+  // hold: rows scroll only while the pointer or Space is held. Release keeps the frame.
+  const holdStart = () => {
+    setHoldUsed(true);
+    scopeRef.current?.play(Number.POSITIVE_INFINITY);
+  };
+  const holdEnd = () => scopeRef.current?.stop();
+  const holdHandlers =
+    mode === "hold"
+      ? {
+          tabIndex: 0,
+          role: "button",
+          "aria-label": "Hold to play the waterfall",
+          "aria-pressed": animating,
+          onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+            if (event.button !== 0) return;
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+            holdStart();
+          },
+          onPointerUp: holdEnd,
+          onPointerCancel: holdEnd,
+          onLostPointerCapture: holdEnd,
+          onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+            if (event.key !== " " && event.code !== "Space") return;
+            event.preventDefault();
+            if (!event.repeat) holdStart();
+          },
+          onKeyUp: (event: KeyboardEvent<HTMLDivElement>) => {
+            if (event.key !== " " && event.code !== "Space") return;
+            event.preventDefault();
+            holdEnd();
+          },
+          onBlur: holdEnd,
+        }
+      : {};
+  const showStart = (mode === "start" || mode === "once") && !animating && count === null;
+  const startLabel = mode === "once" || played ? "Replay" : "Start";
+
   useEffect(() => {
     scopeRef.current?.setPaused(paused);
   }, [paused, round]);
@@ -53,7 +166,12 @@ export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallPro
   return (
     <div className="scope">
       <div
-        className="scope-plot"
+        ref={plotRef}
+        className={`scope-plot mode-${mode}`}
+        data-waterfall-mode={mode}
+        data-waterfall-animating={animating ? "true" : "false"}
+        {...holdHandlers}
+        onClick={mode === "inview" ? () => scopeRef.current?.play() : undefined}
         onMouseMove={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
           const ratio = (event.clientX - rect.left) / rect.width;
@@ -71,6 +189,26 @@ export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallPro
         ) : null}
         <div className="scope-now">NOW</div>
         <div className="scope-readout">{hover ?? "sweep"}</div>
+        {showStart ? (
+          <button type="button" className="scope-start" onClick={runCountdown}>
+            {startLabel}
+          </button>
+        ) : null}
+        {count !== null ? (
+          <div className="scope-countdown" key={count} aria-hidden="true">
+            {count}
+          </div>
+        ) : null}
+        {mode === "hold" ? (
+          <div className={holdUsed ? "scope-hint is-used" : "scope-hint"} aria-hidden="true">
+            Hold to play
+          </div>
+        ) : null}
+        {mode === "loop" ? null : (
+          <span className="scope-live" aria-live="polite" role="status">
+            {announce}
+          </span>
+        )}
       </div>
       <div className="axis" aria-hidden="true">
         {ticks.map((tick) => (

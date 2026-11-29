@@ -8,16 +8,21 @@ import {
   PRIVACY_HIDE_BEYOND_PX,
   PRIVACY_SHOW_WITHIN_PX,
   bottomRootMargin,
+  homeTabChromeReserve,
+  homeTabTop,
   isPinnedRoute,
   nextPrivacyVisibility,
   pulseAllowed,
 } from "../lib/privacy-reveal";
 
-const BUMP: Keyframe[] = [
-  { transform: "scale(0.85)" },
-  { transform: "scale(1.08)", offset: 0.6 },
-  { transform: "scale(1)" },
+/** HOME edge tab: tucked a few pixels, then peeks out on a thumb drag. */
+const TAB_PEEK: Keyframe[] = [
+  { transform: "translateX(6px)" },
+  { transform: "translateX(-8px)", offset: 0.45 },
+  { transform: "translateX(6px)" },
 ];
+
+const PULSE_EASING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 
 function reducedMotion(): boolean {
   try {
@@ -27,11 +32,24 @@ function reducedMotion(): boolean {
   }
 }
 
+function placeHomeTab(link: HTMLAnchorElement): void {
+  const toggle = document.querySelector(".theme-toggle");
+  const footer = document.querySelector(".lv-foot");
+  const top = homeTabTop({
+    viewportHeight: window.innerHeight,
+    tabHeight: link.getBoundingClientRect().height,
+    toggleBottom: toggle?.getBoundingClientRect().bottom ?? null,
+    footerTop: footer?.getBoundingClientRect().top ?? null,
+    chromeReserve: homeTabChromeReserve(window.innerWidth),
+  });
+  link.style.top = `${top}px`;
+}
+
 /**
- * The one privacy link on every page, floated above in-app browser chrome (X's URL pill and
- * post card). On HOME, the locked business-card screen, it is pinned in place and a thumb drag
- * replays its bump. On every other route a 1px sentinel at the end of the page reveals it in a
- * narrow window at the very bottom, through IntersectionObserver. No scroll listener.
+ * The one privacy link on every page. On HOME, the locked business-card screen, it is a slim
+ * vertical tab on the right edge, mid-low, and a thumb drag peeks it out. On every other route
+ * a 1px sentinel at the end of the page reveals the floating bottom link in a narrow window,
+ * through IntersectionObserver, clear of in-app browser chrome. No scroll listener.
  */
 export function PrivacyLink() {
   const pathname = usePathname();
@@ -80,7 +98,7 @@ export function PrivacyLink() {
     };
   }, [pinned, pathname]);
 
-  // HOME does not scroll, so a nudge or drag replays the bump to show the link is pinned there.
+  // HOME does not scroll, so a nudge or drag peeks the edge tab to show it is pinned there.
   // Passive listeners only: taps and the drag itself are never prevented.
   useEffect(() => {
     if (!pinned) return;
@@ -91,7 +109,7 @@ export function PrivacyLink() {
       const now = performance.now();
       if (!pulseAllowed(now, last)) return;
       last = now;
-      link.animate(BUMP, { duration: 360, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+      link.animate(TAB_PEEK, { duration: 420, easing: PULSE_EASING });
     };
     const options: AddEventListenerOptions = { passive: true };
     window.addEventListener("touchmove", pulse, options);
@@ -99,6 +117,33 @@ export function PrivacyLink() {
     return () => {
       window.removeEventListener("touchmove", pulse, options);
       window.removeEventListener("wheel", pulse, options);
+    };
+  }, [pinned]);
+
+  // Sit mid-low on the right, in the gap between the theme toggle and the disclaimer when
+  // that fits, always clear of X's bottom chrome.
+  useEffect(() => {
+    const link = linkRef.current;
+    if (!pinned) {
+      if (link) link.style.top = "";
+      return;
+    }
+    if (!link) return;
+    const place = () => placeHomeTab(link);
+    place();
+    const frame = window.requestAnimationFrame(place);
+    const timer = window.setTimeout(place, 280);
+    window.addEventListener("resize", place);
+    window.visualViewport?.addEventListener("resize", place);
+    const toggle = document.querySelector(".theme-toggle");
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
+    if (toggle && observer) observer.observe(toggle);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", place);
+      window.visualViewport?.removeEventListener("resize", place);
+      observer?.disconnect();
     };
   }, [pinned]);
 
@@ -131,7 +176,7 @@ export function PrivacyLink() {
         <span className="privacy-flag" aria-hidden="true">
           🇺🇸
         </span>
-        <span>Privacy</span>
+        <span className="privacy-word">Privacy</span>
       </Link>
     </>
   );

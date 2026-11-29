@@ -85,8 +85,7 @@ input {
 /* Floating privacy link (docs/design/privacy-link.md). X's in-app browser floats a URL pill
    and post card over the bottom of the page, so the scrolling-route link is lifted clear of
    that chrome. On those routes it only appears in a narrow window at the very end of the page
-   and may sit over a little of the last text; that is intended. On HOME it is a right-edge
-   tab, mid-low, clear of X's chrome entirely. */
+   and may sit over a little of the last text; that is intended. HOME has no privacy control. */
 .shell {
   --privacy-lift: calc(env(safe-area-inset-bottom, 0px) + 168px);
   --privacy-link-h: 44px;
@@ -204,60 +203,6 @@ input {
   }
 }
 
-.privacy-float.is-pinned {
-  left: auto;
-  right: 0;
-  top: max(12rem, calc(50% + 8px));
-  bottom: auto;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 12px 5px 14px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
-  text-shadow: none;
-  box-shadow: -8px 0 18px color-mix(in srgb, var(--bg) 70%, transparent);
-  transform: translateX(6px);
-  transform-origin: right center;
-  animation: none;
-}
-
-.privacy-float.is-pinned.is-shown,
-.privacy-float.is-pinned.is-leaving {
-  transform: translateX(6px);
-  animation: none;
-}
-
-.privacy-float.is-pinned .privacy-flag {
-  font-size: 13px;
-}
-
-.privacy-float.is-pinned .privacy-word {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.privacy-float.is-pinned:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 28%, transparent);
-}
-
-.privacy-float.is-pinned:focus-visible {
-  transform: translateX(0);
-  animation: none;
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @media (min-width: 768px) {
   .shell {
     --privacy-lift: calc(env(safe-area-inset-bottom, 0px) + 32px);
@@ -278,14 +223,6 @@ input {
 
   .privacy-float.is-leaving {
     animation: privacy-fade-out 120ms linear both;
-  }
-
-  .privacy-float.is-pinned,
-  .privacy-float.is-pinned.is-shown,
-  .privacy-float.is-pinned.is-leaving,
-  .privacy-float.is-pinned:focus-visible {
-    transform: none;
-    animation: none;
   }
 }
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
+import { PrivacyLink } from "../components/privacy-link";
 import { SiteNav } from "../components/site-nav";
 import { ThemeToggle } from "../components/theme-toggle";
 import { themeBootScript } from "../theme";
@@ -18,6 +18,13 @@ export const metadata: Metadata = {
     "Illustrative figures, a synthetic waterfall, and skill-map nodes. Progress stays on this device.",
 };
 
+// viewport-fit=cover so env(safe-area-inset-*) reports real values on iPhone.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -27,9 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="shell">
           <SiteNav />
           <div className="shell-main">{children}</div>
-          <footer className="site-footer">
-            <Link href="/privacy">Privacy</Link>
-          </footer>
+          <PrivacyLink />
         </div>
         <Analytics />
       </body>

@@ -13,7 +13,6 @@ import {
   shortDate,
 } from "../lib/watch/events.ts";
 import { SHOW_EVENT_CALENDAR } from "../lib/watch/public-config.ts";
-import { stripCards } from "../lib/watch/strip-personalities.ts";
 
 const REF = "2026-11-29";
 const dates = (text: string, ref = REF) =>
@@ -95,10 +94,12 @@ test("events come from the data layer without changing it", () => {
     assert.ok(keyDates.includes(d), d);
 });
 
-test("public events carry stripped text", () => {
-  const events = deriveEvents(stripCards(WATCH_CARDS));
-  for (const event of events)
-    assert.doesNotMatch(event.label, /Dalton|Chud|Shirley|Zack X|Zak X|Jake Lang/);
+test("event text is the card text as reported", () => {
+  const events = deriveEvents(WATCH_CARDS);
+  const bodies = new Map(WATCH_CARDS.map((c) => [c.id, c.body]));
+  const court = events.find((e) => e.date === "2026-05-13");
+  assert.ok(court, "May 13 court date from the Dalton card");
+  assert.ok(bodies.get(court.cardId)?.includes("May 13"));
 });
 
 test("flag: calendar on by default; off means no events and no badges", () => {

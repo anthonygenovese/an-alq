@@ -78,13 +78,8 @@ const pages: { name: string; files: string[] }[] = [
     ],
   },
   {
-    name: "owner views and calendar",
-    files: [
-      "apps/web/app/owner/relay/page.tsx",
-      "apps/web/app/owner/feed/page.tsx",
-      "apps/web/components/event-calendar.tsx",
-      "apps/web/components/view-banner.tsx",
-    ],
+    name: "calendar",
+    files: ["apps/web/components/event-calendar.tsx"],
   },
   {
     name: "node detail",

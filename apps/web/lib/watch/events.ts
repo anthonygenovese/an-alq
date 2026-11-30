@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * Calendar events derived from watch cards. Pure and deterministic: no network, no clock.
- * Events are computed from whatever cards are passed in (the public view passes stripped
- * cards, so event text is stripped too). The source data is never written to.
+ * Events are computed from whatever cards are passed in, using the card text as reported.
+ * The source data is never written to.
  *
  * Parser rules
  * 1. Exact dates: a capitalised month name or abbreviation ("Dec", "Dec.", "December") followed
@@ -148,7 +148,7 @@ export type WatchEvent = {
   date: string;
   endDate: string | null;
   approx: boolean;
-  /** The sentence the date came from, as written on the (possibly stripped) card. */
+  /** The sentence the date came from, as written on the card. */
   label: string;
   match: string;
   bot: WatchBotId;

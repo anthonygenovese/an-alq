@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { FLAG_LABEL, watchBot, type WatchCard } from "../lib/watch/bots";
 import { ageLabel, type DecayState } from "../lib/time-decay";
+import { disclaimerFor } from "../lib/watch/x-sources";
 import { DecayRing } from "./decay-ring";
 
 const STAMP = new Intl.DateTimeFormat("en-US", {
@@ -34,6 +35,7 @@ export function WatchCardView({
 }) {
   const bot = watchBot(card.bot);
   const opacity = fade && decay ? decay.opacity : 1;
+  const disclaimer = disclaimerFor(card);
   return (
     <article
       id={card.id}
@@ -73,6 +75,11 @@ export function WatchCardView({
         </h3>
       ) : null}
       <p className="watch-card-body">{card.body}</p>
+      {disclaimer ? (
+        <p className="watch-disclaimer" role="note">
+          {disclaimer}
+        </p>
+      ) : null}
       {badges && badges.length > 0 ? (
         <div className="watch-badges">
           {badges.map((badge) => (

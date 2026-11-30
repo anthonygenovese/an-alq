@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
- * SERVER ONLY. The single typed data layer for the watch bots: raw briefing cards, names
- * intact. Import it from server components, route handlers and tests only. Client components
- * get cards as props, already run through publicCards() (lib/watch/public-view.ts) unless the
- * owner view is allowed (never on production). Never mutate these objects.
+ * The single typed data layer for the watch bots. Server pages, feed.xml and tests import it;
+ * client components get cards as props. Cards render exactly as published, names included.
+ * Never mutate these objects.
  *
  * Content: real briefings copied from each bot's chat with Geno. Titles, text and source
  * URLs are as published; only Markdown markup was stripped and inline citations were moved

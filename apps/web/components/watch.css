@@ -392,25 +392,14 @@ html[data-theme="light"] .watch {
   }
 }
 
-.watch-view-banner {
+.watch-disclaimer {
   margin: 0;
-  padding: 8px 12px;
-  border: 1px dashed var(--line-strong);
+  padding: 6px 10px;
+  border-left: 2px solid var(--line-strong);
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-style: italic;
   line-height: 1.5;
-}
-
-.watch-view-banner.is-owner {
-  border-style: solid;
-  color: var(--text);
-}
-
-.watch-view-banner a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* Event calendar: fixed 6-week grid so switching months never changes the panel height. */

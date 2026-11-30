@@ -18,10 +18,22 @@ function flagText(flag: WatchCard["flag"]): string {
   return "";
 }
 
+function civicLines(card: WatchCard): string {
+  if (!card.civic) return "";
+  const c = card.civic;
+  // Type-only imports keep this file runnable in node tests, so the short wording lives here.
+  const coverage =
+    c.optIn === "in"
+      ? "Opted in: public statements and official schedule."
+      : "Opted out of featured coverage: public record only.";
+  return `${c.holder}, ${c.office}, ${c.jurisdiction}. ${coverage}`;
+}
+
 function cardTitle(card: WatchCard): string {
   const lead =
     card.title ?? (card.body.length > 90 ? `${card.body.slice(0, 87).trimEnd()}…` : card.body);
-  return `${flagText(card.flag)}${card.n ? `${card.n}. ` : ""}${lead}`;
+  const sample = card.sample ? "[SAMPLE] " : "";
+  return `${sample}${flagText(card.flag)}${card.n ? `${card.n}. ` : ""}${lead}`;
 }
 
 /**
@@ -39,6 +51,7 @@ export function buildRss(
     .map((card) => {
       const sources = card.sources.map((s) => `${s.label}: ${s.url}`).join("\n");
       const description = [
+        civicLines(card),
         card.title && card.n === null ? `${card.title}: ${card.body}` : card.body,
         card.sourceNote ? `Source note: ${card.sourceNote}` : "",
         sources ? `Sources:\n${sources}` : "",

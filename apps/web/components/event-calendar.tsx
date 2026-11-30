@@ -176,6 +176,7 @@ export function EventCalendar({
               <p className="event-cal-when">
                 <strong>{shortDate(event)}</strong>
                 {event.approx ? <span> · approx</span> : null}
+                {event.sample ? <span className="watch-sample-tag"> · Sample</span> : null}
                 <span> · {watchBot(event.bot).name}</span>
               </p>
               {event.flag ? (

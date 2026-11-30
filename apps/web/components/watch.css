@@ -6,6 +6,7 @@
   --bot-lumber: #c9a26b;
   --bot-starlink: #b49cf0;
   --bot-morning: #f08fa8;
+  --bot-civic: #8fd47a;
   --flag: #ffb35c;
   display: grid;
   gap: 16px;
@@ -19,6 +20,7 @@ html[data-theme="light"] .watch {
   --bot-lumber: #6e4a1c;
   --bot-starlink: #5b3fb0;
   --bot-morning: #9b2c4e;
+  --bot-civic: #2f6b1f;
   --flag: #9a3d00;
 }
 
@@ -39,6 +41,9 @@ html[data-theme="light"] .watch {
 }
 .watch .bot-morning {
   --bot: var(--bot-morning);
+}
+.watch .bot-civic {
+  --bot: var(--bot-civic);
 }
 
 .watch-top {
@@ -609,4 +614,71 @@ html[data-theme="light"] .watch {
     display: grid;
     gap: 10px;
   }
+}
+
+/* Civic Watch: public-office tags, holder block and opt-in / opt-out note. */
+.watch-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.watch-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.watch-tag.opt-in {
+  border-color: var(--bot, var(--accent));
+  color: var(--bot, var(--accent));
+}
+
+.watch-sample-tag {
+  border-style: dashed;
+}
+
+.watch-civic {
+  display: grid;
+  gap: 2px;
+}
+
+.watch-civic-holder {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.watch-civic-office {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.watch-civic-note {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--bot);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.watch-card.is-opted-out {
+  border-style: dashed;
+}
+
+.watch-card.is-opted-out .watch-card-body,
+.watch-card.is-opted-out .watch-card-title {
+  color: var(--muted);
+}
+
+.watch-civic-note.opt-out {
+  border-left-style: dashed;
+  font-style: italic;
 }

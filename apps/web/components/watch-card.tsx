@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { FLAG_LABEL, watchBot, type WatchCard } from "../lib/watch/bots";
+import { FLAG_LABEL, OPT_IN_LABEL, OPT_IN_NOTE, watchBot, type WatchCard } from "../lib/watch/bots";
 import { ageLabel, type DecayState } from "../lib/time-decay";
 import { DecayRing } from "./decay-ring";
 
@@ -37,7 +37,10 @@ export function WatchCardView({
   return (
     <article
       id={card.id}
-      className={`watch-card bot-${card.bot}${card.flag ? " is-flagged" : ""}`}
+      className={`watch-card bot-${card.bot}${card.flag ? " is-flagged" : ""}${
+        card.civic?.optIn === "out" ? " is-opted-out" : ""
+      }`}
+      data-opt-in={card.civic?.optIn}
       style={{ opacity }}
     >
       <header className="watch-card-head">
@@ -61,6 +64,30 @@ export function WatchCardView({
         />
       </header>
       {card.flag ? <p className={`watch-flag flag-${card.flag}`}>{FLAG_LABEL[card.flag]}</p> : null}
+      {card.civic || card.sample ? (
+        <p className="watch-tags">
+          {card.civic ? <span className="watch-tag">Public office</span> : null}
+          {card.civic ? (
+            <span className={`watch-tag opt-${card.civic.optIn}`}>
+              {OPT_IN_LABEL[card.civic.optIn]}
+            </span>
+          ) : null}
+          {card.sample ? (
+            <span className="watch-tag watch-sample-tag">Sample · placeholder</span>
+          ) : null}
+        </p>
+      ) : null}
+      {card.civic ? (
+        <div className="watch-civic">
+          <p className="watch-civic-holder">{card.civic.holder}</p>
+          <p className="watch-civic-office">
+            {card.civic.office} · {card.civic.jurisdiction}
+          </p>
+          <p className={`watch-civic-note opt-${card.civic.optIn}`} role="note">
+            {OPT_IN_NOTE[card.civic.optIn]}
+          </p>
+        </div>
+      ) : null}
       {card.section || card.title ? (
         <h3 className="watch-card-title">
           {card.section ? <span className="watch-card-section">{card.section}</span> : null}
@@ -88,17 +115,19 @@ export function WatchCardView({
           ))}
         </div>
       ) : null}
-      <ul className="watch-card-sources" aria-label="Sources">
-        {card.sources.map((source) => (
-          <li key={source.url}>
-            <a href={source.url} target="_blank" rel="noopener noreferrer">
-              {source.label}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </li>
-        ))}
-        {card.sourceNote ? <li className="watch-card-note">{card.sourceNote}</li> : null}
-      </ul>
+      {card.sources.length > 0 || card.sourceNote ? (
+        <ul className="watch-card-sources" aria-label="Sources">
+          {card.sources.map((source) => (
+            <li key={source.url}>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">
+                {source.label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+          {card.sourceNote ? <li className="watch-card-note">{card.sourceNote}</li> : null}
+        </ul>
+      ) : null}
     </article>
   );
 }

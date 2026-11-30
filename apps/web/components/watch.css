@@ -682,3 +682,8 @@ html[data-theme="light"] .watch {
   border-left-style: dashed;
   font-style: italic;
 }
+
+.event-cal-sample {
+  color: var(--muted);
+  font-style: italic;
+}

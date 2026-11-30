@@ -118,19 +118,18 @@ const LUMBER_HTML = /(?:^|\/)lumber(?:\.prerender-fallback)?\.html$|(?:^|\/)lumb
  * the dist dir or write prerenders to `.vercel/output`).
  */
 export function outputFiles(next: string = join(ROOT, ".next")): string[] {
+  // Build Output API layout (Vercel's adapter writes it to <distDir>/output or .vercel/output):
+  // static files plus prerendered pages; the *.func bundles hold server code, so skip them.
+  if (existsSync(join(next, "config.json")) || existsSync(join(next, "functions"))) {
+    const prerenders = files(join(next, "functions")).filter(
+      (p) => !/\.func\//.test(p) && /\.(?:html|rsc|body|meta|prerender-fallback)$/.test(p),
+    );
+    return [...files(join(next, "static")), ...prerenders].filter((p) => OUTPUT_EXT.test(p));
+  }
   const roots = existsSync(join(next, "server/app"))
     ? [join(next, "server/app"), join(next, "static")]
-    : existsSync(join(next, "config.json")) // .vercel/output
-      ? [join(next, "static")]
-      : [next];
-  // .vercel/output/functions: prerendered pages only (the *.func bundles hold server code).
-  const prerenders =
-    roots.length === 1 && roots[0] === join(next, "static")
-      ? files(join(next, "functions")).filter(
-          (p) => !/\.func\//.test(p) && /\.(?:html|rsc|body|meta|prerender-fallback)$/.test(p),
-        )
-      : [];
-  return [...roots.flatMap(files), ...prerenders].filter((p) => OUTPUT_EXT.test(p));
+    : [next];
+  return roots.flatMap(files).filter((p) => OUTPUT_EXT.test(p));
 }
 
 /** Every place this build could have written its output, best first. */
@@ -143,14 +142,24 @@ export function distDirs(root: string = ROOT): string[] {
     if (name !== "node_modules" && statSync(dir).isDirectory() && existsSync(join(dir, "BUILD_ID")))
       found.add(dir);
   }
+  for (const dir of [...found]) found.add(join(dir, "output"));
   for (const base of [root, join(root, "../..")]) found.add(join(base, ".vercel/output"));
-  return [...found].filter((d) => existsSync(d));
+  return [...found].filter((d) => existsSync(d) && statSync(d).isDirectory());
 }
 
 function describe(root: string): string {
   const dirs = distDirs(root);
   if (!dirs.length) return "none found";
-  return dirs.map((d) => `${d}: ${readdirSync(d).slice(0, 20).join(" ")}`).join("; ");
+  return dirs
+    .map((d) => {
+      const lumber = files(d)
+        .filter((p) => /lumber/.test(p.slice(d.length)))
+        .slice(0, 12)
+        .map((p) => p.slice(d.length + 1));
+      const top = readdirSync(d).slice(0, 24).join(" ");
+      return `${d}: ${top} [lumber files: ${lumber.join(" ") || "none"}]`;
+    })
+    .join("; ");
 }
 
 export function checkOutput(

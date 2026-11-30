@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import { FeedScreen } from "../../components/feed-screen";
 import { WATCH_CARDS, sortedCards } from "../../lib/watch/data";
-import { cardsForActiveSources } from "../../lib/watch/x-sources";
 
 export const metadata: Metadata = {
   title: "Feed",
@@ -11,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function FeedPage() {
-  return <FeedScreen cards={cardsForActiveSources(sortedCards(WATCH_CARDS))} />;
+  return <FeedScreen cards={sortedCards(WATCH_CARDS)} />;
 }

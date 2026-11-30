@@ -5,7 +5,6 @@ import { RelayLive } from "../../components/relay-live";
 import { RELAY_SOURCE } from "../../lib/relay-source";
 import { SHOW_EVENT_CALENDAR } from "../../lib/watch/public-config";
 import { WATCH_CARDS, sortedCards } from "../../lib/watch/data";
-import { cardsForActiveSources } from "../../lib/watch/x-sources";
 
 export const metadata: Metadata = {
   title: "Relay",
@@ -18,10 +17,5 @@ export const metadata: Metadata = {
 export default function RelayPage() {
   // Nixle board is kept but disconnected pending Geno's compliance re-review. See lib/relay-source.ts.
   if (RELAY_SOURCE === "nixle") return <RelayBoard />;
-  return (
-    <RelayLive
-      cards={cardsForActiveSources(sortedCards(WATCH_CARDS))}
-      showCalendar={SHOW_EVENT_CALENDAR}
-    />
-  );
+  return <RelayLive cards={sortedCards(WATCH_CARDS)} showCalendar={SHOW_EVENT_CALENDAR} />;
 }

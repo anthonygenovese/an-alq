@@ -392,16 +392,6 @@ html[data-theme="light"] .watch {
   }
 }
 
-.watch-disclaimer {
-  margin: 0;
-  padding: 6px 10px;
-  border-left: 2px solid var(--line-strong);
-  color: var(--muted);
-  font-size: 12px;
-  font-style: italic;
-  line-height: 1.5;
-}
-
 /* Event calendar: fixed 6-week grid so switching months never changes the panel height. */
 .event-cal {
   display: grid;

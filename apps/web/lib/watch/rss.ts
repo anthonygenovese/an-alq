@@ -27,14 +27,11 @@ function cardTitle(card: WatchCard): string {
 /**
  * RSS 2.0 for every card from every bot, newest first. One <item> per card. The bot is in
  * <category> and in the title prefix so readers can filter. No dependency on DOM or Next.
- * `disclaimerFor` returns the disclaimer line for a card, or null (app/feed.xml passes the
- * X-source check from lib/watch/x-sources.ts).
  */
 export function buildRss(
   cards: readonly WatchCard[],
   bots: readonly WatchBot[],
   site: string = SITE_URL,
-  disclaimerFor: (card: WatchCard) => string | null = () => null,
 ): string {
   const botName = (id: WatchCard["bot"]) => bots.find((b) => b.id === id)?.name ?? id;
   const newest = cards.reduce((max, card) => Math.max(max, Date.parse(card.publishedAt)), 0);
@@ -44,7 +41,6 @@ export function buildRss(
       const description = [
         card.title && card.n === null ? `${card.title}: ${card.body}` : card.body,
         card.sourceNote ? `Source note: ${card.sourceNote}` : "",
-        disclaimerFor(card) ?? "",
         sources ? `Sources:\n${sources}` : "",
       ]
         .filter(Boolean)

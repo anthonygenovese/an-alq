@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
  * Watch display flags. No imports, so tests can read them directly. There is one public output:
- * cards render exactly as the sources and bots reported them (see lib/watch/x-sources.ts for
- * the disclaimer and auto-stop on cards about specific X accounts).
+ * cards render exactly as the sources and bots reported them.
  */
 
 /**

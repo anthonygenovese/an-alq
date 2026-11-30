@@ -103,28 +103,85 @@ export function checkSource(
 function files(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
+    if (name === "node_modules") return [];
     const path = join(dir, name);
     return statSync(path).isDirectory() ? files(path) : [path];
   });
 }
 
-/** Built pages, RSC payloads, feed.xml body and segments, plus every static (client) file. */
+const OUTPUT_EXT = /\.(?:html|rsc|body|meta|js|css|json|txt|prerender-fallback)$/;
+const LUMBER_HTML = /(?:^|\/)lumber(?:\.prerender-fallback)?\.html$|(?:^|\/)lumber\/index\.html$/;
+
+/**
+ * Built pages, RSC payloads, feed.xml body and segments, plus every static (client) file.
+ * Handles a plain `.next` build and a host adapter's output (Vercel's adapter may move
+ * the dist dir or write prerenders to `.vercel/output`).
+ */
 export function outputFiles(next: string = join(ROOT, ".next")): string[] {
-  return [...files(join(next, "server/app")), ...files(join(next, "static"))].filter((p) =>
-    /\.(?:html|rsc|body|meta|js|css|json|txt)$/.test(p),
-  );
+  const roots = existsSync(join(next, "server/app"))
+    ? [join(next, "server/app"), join(next, "static")]
+    : existsSync(join(next, "config.json")) // .vercel/output
+      ? [join(next, "static")]
+      : [next];
+  // .vercel/output/functions: prerendered pages only (the *.func bundles hold server code).
+  const prerenders =
+    roots.length === 1 && roots[0] === join(next, "static")
+      ? files(join(next, "functions")).filter(
+          (p) => !/\.func\//.test(p) && /\.(?:html|rsc|body|meta|prerender-fallback)$/.test(p),
+        )
+      : [];
+  return [...roots.flatMap(files), ...prerenders].filter((p) => OUTPUT_EXT.test(p));
+}
+
+/** Every place this build could have written its output, best first. */
+export function distDirs(root: string = ROOT): string[] {
+  const found = new Set<string>();
+  if (process.env.LUMBER_GUARD_DIST) found.add(process.env.LUMBER_GUARD_DIST);
+  found.add(join(root, ".next"));
+  for (const name of existsSync(root) ? readdirSync(root) : []) {
+    const dir = join(root, name);
+    if (name !== "node_modules" && statSync(dir).isDirectory() && existsSync(join(dir, "BUILD_ID")))
+      found.add(dir);
+  }
+  for (const base of [root, join(root, "../..")]) found.add(join(base, ".vercel/output"));
+  return [...found].filter((d) => existsSync(d));
+}
+
+function describe(root: string): string {
+  const dirs = distDirs(root);
+  if (!dirs.length) return "none found";
+  return dirs.map((d) => `${d}: ${readdirSync(d).slice(0, 20).join(" ")}`).join("; ");
 }
 
 export function checkOutput(
-  next: string = join(ROOT, ".next"),
+  next?: string,
   sentinels: readonly string[] = lumberSentinels(),
 ): string[] {
-  const list = outputFiles(next);
-  if (!list.some((p) => p.endsWith("lumber.html"))) return [`(b) no build output at ${next}`];
+  const candidates = next ? [next] : distDirs();
+  let dist = "";
+  let list: string[] = [];
+  let lumberHtml = "";
+  for (const dir of candidates) {
+    const these = outputFiles(dir);
+    const hit = these.find((p) => LUMBER_HTML.test(p));
+    if (hit) {
+      dist = dir;
+      list = these;
+      lumberHtml = hit;
+      break;
+    }
+  }
+  if (!lumberHtml)
+    return [
+      `(b) no /lumber page in the build output (fails closed). Looked in: ${next ?? describe(ROOT)}`,
+    ];
+  // Also scan any other output dir the host wrote (adapter output), so nothing slips by there.
+  if (!next) for (const dir of candidates) if (dir !== dist) list = list.concat(outputFiles(dir));
   const problems: string[] = [];
   for (const path of list) {
     const body = readFileSync(path, "utf8");
-    const rel = path.slice(next.length + 1);
+    const owner = candidates.find((d) => path.startsWith(d + "/")) ?? dist;
+    const rel = path.slice(owner.length + 1);
     for (const s of sentinels)
       if (body.includes(s)) problems.push(`(b) ${rel}: Lumber text "${s}"`);
     const emp = EMPLOYERS.exec(body);
@@ -132,7 +189,7 @@ export function checkOutput(
     if (/(?:^|\/)lumber(?:\.|\/|$)/.test(rel) && /\bGeno\b/.test(body))
       problems.push(`(b) ${rel}: "Geno" on /lumber`);
   }
-  const html = readFileSync(join(next, "server/app/lumber.html"), "utf8");
+  const html = readFileSync(lumberHtml, "utf8");
   if (!html.includes('role="dialog"')) problems.push("(c) /lumber has no access popup");
   if (/<(?:input|textarea|select|form)\b/i.test(html))
     problems.push("(c) /lumber has an input or form");

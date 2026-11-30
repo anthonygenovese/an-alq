@@ -139,6 +139,25 @@ test("(c) guard (output) catches an input, a sign-in or a stray button on /lumbe
   }
 });
 
+test("guard (output) fails closed with no /lumber page, and reads adapter (.vercel/output) builds", () => {
+  const empty = mkdtempSync(join(tmpdir(), "lumber-guard-empty-"));
+  assert.ok(checkOutput(empty).some((p) => p.includes("no /lumber page")));
+  const s = lumberSentinels()[0]!;
+  const vo = mkdtempSync(join(tmpdir(), "lumber-guard-vo-"));
+  const page = '<div role="dialog"></div><button class="restricted-modal-close">Close</button>';
+  const put = (rel: string, body: string) => {
+    mkdirSync(join(vo, rel, ".."), { recursive: true });
+    writeFileSync(join(vo, rel), body);
+  };
+  put("config.json", "{}");
+  put("functions/lumber.prerender-fallback.html", page);
+  put("functions/lumber.func/chunk.js", `server code may hold "${s}"`);
+  put("static/_next/static/chunks/a.js", "ok");
+  assert.deepEqual(checkOutput(vo), []);
+  put("functions/feed.rsc.prerender-fallback", `"body":"${s}"`);
+  assert.ok(checkOutput(vo).some((p) => p.startsWith("(b)")));
+});
+
 test("guard (output) passes on the real build, when one exists", () => {
   if (!existsSync(join(ROOT, ".next/server/app/lumber.html"))) return;
   assert.deepEqual(checkOutput(), []);

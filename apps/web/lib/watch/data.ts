@@ -16,6 +16,8 @@
  *
  * Snapshot (all times ET):
  * - Little Spy Bot: Thu Nov 26 midday + afternoon, Fri Nov 27 morning + midday + afternoon.
+ * - an-alq (EW Watch): Thu Nov 26 morning, ~6:57 AM (its last drop before the pause; the
+ *   unlinked China/Taiwan closing line is left out). Drops resume Mon Nov 30.
  * - Defense Watch: Sat Nov 28 and Sun Nov 29 daily digests.
  * - Critical Materials Watch: Sun Nov 29.
  * - Lumber Watch: Fri Nov 27, Sat Nov 28, Sun Nov 29.
@@ -25,6 +27,106 @@
 import type { WatchCard } from "./bots";
 
 export const WATCH_CARDS: readonly WatchCard[] = [
+  {
+    id: "anq-2026-11-26-morning-1",
+    bot: "anq",
+    briefingId: "anq-2026-11-26-morning",
+    briefingTitle:
+      "Little Spy Bot, Thursday morning: a Russian warship gets blamed, GNSS is still a mess, and the Jetson drone story is back",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-11-26T06:57:00-05:00",
+    section: null,
+    n: 1,
+    title: "North Sea GPS jamming blamed on a Russian ship.",
+    body: "On Nov 9, GPS dropped out for about 140 civilian flights over eastern England, the Netherlands and NW Germany for around 19 minutes. Analysts suspect the frigate Admiral Golovko, which was escorting sanctioned cargo ships nearby. That's unconfirmed: a UK defence source disputes it.",
+    sources: [
+      {
+        label: "Militarnyi",
+        url: "https://militarnyi.com/en/news/gps-jamming-russian-ship-140-flights-over-united-kingdom-and-north-sea/",
+      },
+      {
+        label: "Anadolu",
+        url: "https://www.aa.com.tr/en/eurasia/russian-warship-accused-of-jamming-gps-signals-on-dozens-of-uk-flights/4137184",
+      },
+    ],
+    sourceNote: null,
+    flag: "unconfirmed",
+  },
+  {
+    id: "anq-2026-11-26-morning-2",
+    bot: "anq",
+    briefingId: "anq-2026-11-26-morning",
+    briefingTitle:
+      "Little Spy Bot, Thursday morning: a Russian warship gets blamed, GNSS is still a mess, and the Jetson drone story is back",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-11-26T06:57:00-05:00",
+    section: null,
+    n: 2,
+    title: "The Baltic is still noisy.",
+    body: "After a big Nov 21–23 surge around Stockholm, Åland and the eastern Baltic, flight data for Nov 25 shows interference in about 28% of Baltic areas. Kaliningrad is the worst hotspot, though nobody has officially named a source for the latest wave.",
+    sources: [
+      {
+        label: "GPSInterference Baltic",
+        url: "https://gpsinterference.com/region/baltic-sea",
+      },
+      {
+        label: "Yle",
+        url: "https://yle.fi/a/74-20259053",
+      },
+    ],
+    sourceNote: null,
+    flag: "unverified-claim",
+  },
+  {
+    id: "anq-2026-11-26-morning-3",
+    bot: "anq",
+    briefingId: "anq-2026-11-26-morning",
+    briefingTitle:
+      "Little Spy Bot, Thursday morning: a Russian warship gets blamed, GNSS is still a mess, and the Jetson drone story is back",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-11-26T06:57:00-05:00",
+    section: null,
+    n: 3,
+    title: "Hormuz is still a spoofing zone.",
+    body: 'A navwar monitor shows interference in 23% of Persian Gulf area-hours over the last 24 hours and 265 spoofing events in 7 days. A fake "Khat-Shekan" VLCC was also caught on AIS.',
+    sources: [
+      {
+        label: "GNSS RFI Monitor",
+        url: "https://rfi.navwar.nl/gps-jamming/persian-gulf",
+      },
+      {
+        label: "VesselHunter",
+        url: "https://vesselhunter.io/news/torkel-arina-hormuz-tankers-hit-khat-shekan-ais-spoofing",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "anq-2026-11-26-morning-4",
+    bot: "anq",
+    briefingId: "anq-2026-11-26-morning",
+    briefingTitle:
+      "Little Spy Bot, Thursday morning: a Russian warship gets blamed, GNSS is still a mess, and the Jetson drone story is back",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-11-26T06:57:00-05:00",
+    section: null,
+    n: 4,
+    title: "A drone that picks its own target.",
+    body: "On Nov 25, Snopes checked reports that Ukrainian investigators pulled an Nvidia Jetson Orin from a Russian Molniya drone. The drone hit Zaporizhzhia in July and appears to have chosen its target on its own, with no operator link to jam.",
+    sources: [
+      {
+        label: "Snopes",
+        url: "https://www.snopes.com/news/2026/11/25/russia-ukraine-nvidia-drone/",
+      },
+      {
+        label: "Tom's Hardware",
+        url: "https://www.tomshardware.com/tech-industry/drones/nvidia-jetson-orin-guided-the-russian-ai-drone-that-killed-three-civilians-in-ukraine-forensic-teams-say",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
   {
     id: "spy-2026-11-26-midday-1",
     bot: "spy",

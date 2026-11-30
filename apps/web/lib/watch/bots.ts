@@ -5,7 +5,7 @@
  */
 
 export type WatchBotId =
-  "spy" | "defense" | "materials" | "lumber" | "starlink" | "morning" | "civic";
+  "spy" | "anq" | "defense" | "materials" | "lumber" | "starlink" | "morning" | "civic";
 
 export type WatchBot = {
   id: WatchBotId;
@@ -29,6 +29,17 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     name: "Little Spy Bot",
     chip: "Spy",
     monogram: "LS",
+    cadence: "Weekdays ~7 AM, ~12 PM, ~5 PM ET",
+    locked: false,
+  },
+  {
+    // The an-alq bot's own EW Watch drops (Morning Global, Midday Industry & Policy, Afternoon
+    // Tech & Local). Paused after the Thu Nov 26 morning drop; resumes Mon Nov 30. Separate
+    // from Little Spy Bot; same-slot, same-source pairs collapse in the All views (./dedupe.ts).
+    id: "anq",
+    name: "an-alq",
+    chip: "an-alq",
+    monogram: "AQ",
     cadence: "Weekdays ~7 AM, ~12 PM, ~5 PM ET",
     locked: false,
   },
@@ -93,6 +104,15 @@ export function isLocked(id: WatchBotId, bots: readonly WatchBot[] = WATCH_BOTS)
   return bots.find((bot) => bot.id === id)?.locked === true;
 }
 
+/** "Little Spy Bot + an-alq" for a collapsed card, else the bot's own name. */
+export function cardBotLabel(
+  card: Pick<WatchCard, "bot" | "alsoBy">,
+  bots: readonly WatchBot[] = WATCH_BOTS,
+): string {
+  const ids = card.alsoBy?.bots ?? [card.bot];
+  return ids.map((id) => bots.find((b) => b.id === id)?.name ?? id).join(" + ");
+}
+
 export function isWatchBotId(value: string | null | undefined): value is WatchBotId {
   return WATCH_BOTS.some((bot) => bot.id === value);
 }
@@ -127,6 +147,11 @@ export type WatchCard = {
   restricted?: boolean;
   /** True for placeholder cards (fictional content, no real source). Shown as SAMPLE. */
   sample?: boolean;
+  /**
+   * Set only on a card collapsed by ./dedupe.ts: every bot that published the item, in label
+   * order (Little Spy Bot first), and the ids of the original cards.
+   */
+  alsoBy?: { bots: WatchBotId[]; ids: string[] };
   /** Civic Watch cards only: the public office the card is about. */
   civic?: CivicDetails;
 };

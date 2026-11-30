@@ -46,6 +46,8 @@ export function buildRss(
   site: string = SITE_URL,
 ): string {
   const botName = (id: WatchCard["bot"]) => bots.find((b) => b.id === id)?.name ?? id;
+  // A collapsed Spy/an-alq card (./dedupe.ts) names both bots: "Little Spy Bot + an-alq".
+  const cardBots = (card: WatchCard) => (card.alsoBy?.bots ?? [card.bot]).map(botName).join(" + ");
   const newest = cards.reduce((max, card) => Math.max(max, Date.parse(card.publishedAt)), 0);
   const items = cards
     .map((card) => {
@@ -63,11 +65,13 @@ export function buildRss(
         : (card.sources[0]?.url ?? `${site}/feed#${card.id}`);
       return [
         "    <item>",
-        `      <title>${escapeXml(`${botName(card.bot)} · ${cardTitle(card)}`)}</title>`,
+        `      <title>${escapeXml(`${cardBots(card)} · ${cardTitle(card)}`)}</title>`,
         `      <link>${escapeXml(link)}</link>`,
         `      <guid isPermaLink="false">an-alq-watch-${escapeXml(card.id)}</guid>`,
         `      <pubDate>${new Date(card.publishedAt).toUTCString()}</pubDate>`,
-        `      <category>${escapeXml(botName(card.bot))}</category>`,
+        ...(card.alsoBy?.bots ?? [card.bot]).map(
+          (id) => `      <category>${escapeXml(botName(id))}</category>`,
+        ),
         `      <category>${escapeXml(card.briefingLabel)}</category>`,
         `      <description>${escapeXml(description)}</description>`,
         "    </item>",

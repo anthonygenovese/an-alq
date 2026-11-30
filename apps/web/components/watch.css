@@ -687,3 +687,32 @@ html[data-theme="light"] .watch {
   color: var(--muted);
   font-style: italic;
 }
+
+/* Locked sources: muted chip with a lock, restricted teaser card. */
+.watch-chip.is-locked {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.lock-icon {
+  vertical-align: -1px;
+}
+
+.watch-restricted-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: var(--bot, var(--accent));
+  color: var(--bot, var(--accent));
+}
+
+.watch-restricted-link {
+  margin: 0;
+  font-size: 12px;
+}
+
+.watch-restricted-link a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

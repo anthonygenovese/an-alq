@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { FLAG_LABEL, OPT_IN_LABEL, OPT_IN_NOTE, watchBot, type WatchCard } from "../lib/watch/bots";
+import Link from "next/link";
 import { ageLabel, type DecayState } from "../lib/time-decay";
 import { DecayRing } from "./decay-ring";
 
@@ -39,7 +40,7 @@ export function WatchCardView({
       id={card.id}
       className={`watch-card bot-${card.bot}${card.flag ? " is-flagged" : ""}${
         card.civic?.optIn === "out" ? " is-opted-out" : ""
-      }`}
+      }${card.restricted ? " is-restricted" : ""}`}
       data-opt-in={card.civic?.optIn}
       style={{ opacity }}
     >
@@ -64,6 +65,13 @@ export function WatchCardView({
         />
       </header>
       {card.flag ? <p className={`watch-flag flag-${card.flag}`}>{FLAG_LABEL[card.flag]}</p> : null}
+      {card.restricted ? (
+        <p className="watch-tags">
+          <span className="watch-tag watch-restricted-tag">
+            <LockIcon /> Restricted
+          </span>
+        </p>
+      ) : null}
       {card.civic || card.sample ? (
         <p className="watch-tags">
           {card.civic ? <span className="watch-tag">Public office</span> : null}
@@ -115,6 +123,11 @@ export function WatchCardView({
           ))}
         </div>
       ) : null}
+      {card.restricted ? (
+        <p className="watch-restricted-link">
+          <Link href="/lumber">Open the Lumber tab</Link>
+        </p>
+      ) : null}
       {card.sources.length > 0 || card.sourceNote ? (
         <ul className="watch-card-sources" aria-label="Sources">
           {card.sources.map((source) => (
@@ -129,5 +142,22 @@ export function WatchCardView({
         </ul>
       ) : null}
     </article>
+  );
+}
+
+/** Small padlock used for locked sources. Decorative. */
+export function LockIcon() {
+  return (
+    <svg
+      className="lock-icon"
+      viewBox="0 0 16 16"
+      width="11"
+      height="11"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+      <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
   );
 }

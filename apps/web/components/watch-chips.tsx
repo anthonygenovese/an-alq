@@ -2,7 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WATCH_BOTS, isWatchBotId, type WatchBotId } from "../lib/watch/bots";
+import { WATCH_BOTS, isLocked, isWatchBotId, type WatchBotId } from "../lib/watch/bots";
+import { LockIcon } from "./watch-card";
 
 export type BotFilter = WatchBotId | "all";
 
@@ -38,18 +39,26 @@ export function WatchChips({
   ];
   return (
     <div className="watch-chips" role="group" aria-label="Sources">
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          className={`watch-chip${option.id !== "all" ? ` bot-${option.id}` : ""}`}
-          aria-pressed={value === option.id}
-          onClick={() => onChange(option.id)}
-        >
-          {option.label}
-          <span className="watch-chip-count">{counts[option.id] ?? 0}</span>
-        </button>
-      ))}
+      {options.map((option) => {
+        const locked = option.id !== "all" && isLocked(option.id);
+        return (
+          <button
+            key={option.id}
+            type="button"
+            className={`watch-chip${option.id !== "all" ? ` bot-${option.id}` : ""}${
+              locked ? " is-locked" : ""
+            }`}
+            aria-pressed={value === option.id}
+            aria-label={locked ? `${option.label} (restricted)` : undefined}
+            onClick={() => onChange(option.id)}
+          >
+            {option.label}
+            <span className="watch-chip-count">
+              {locked ? <LockIcon /> : (counts[option.id] ?? 0)}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

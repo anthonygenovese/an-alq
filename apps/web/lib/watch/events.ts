@@ -176,6 +176,8 @@ function sentenceAround(text: string, index: number): string {
 export function deriveEvents(cards: readonly WatchCard[]): WatchEvent[] {
   const events: WatchEvent[] = [];
   cards.forEach((card) => {
+    // A restricted teaser stands in for a locked source: its dates stay off the calendar.
+    if (card.restricted) return;
     const reference = card.publishedAt.slice(0, 10);
     const seen = new Set<string>();
     const fields = [card.title, card.body, card.sourceNote].filter((f): f is string => Boolean(f));

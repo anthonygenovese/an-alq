@@ -32,7 +32,7 @@ function civicLines(card: WatchCard): string {
 function cardTitle(card: WatchCard): string {
   const lead =
     card.title ?? (card.body.length > 90 ? `${card.body.slice(0, 87).trimEnd()}…` : card.body);
-  const sample = card.sample ? "[SAMPLE] " : "";
+  const sample = card.restricted ? "[RESTRICTED] " : card.sample ? "[SAMPLE] " : "";
   return `${sample}${flagText(card.flag)}${card.n ? `${card.n}. ` : ""}${lead}`;
 }
 
@@ -58,7 +58,9 @@ export function buildRss(
       ]
         .filter(Boolean)
         .join("\n\n");
-      const link = card.sources[0]?.url ?? `${site}/feed#${card.id}`;
+      const link = card.restricted
+        ? `${site}/lumber`
+        : (card.sources[0]?.url ?? `${site}/feed#${card.id}`);
       return [
         "    <item>",
         `      <title>${escapeXml(`${botName(card.bot)} · ${cardTitle(card)}`)}</title>`,

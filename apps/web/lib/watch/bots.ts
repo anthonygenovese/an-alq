@@ -15,6 +15,12 @@ export type WatchBot = {
   /** Two-letter avatar monogram. */
   monogram: string;
   cadence: string;
+  /**
+   * The lock flag. A locked source never reaches the page as full cards: the server keeps it
+   * out of RELAY, FEED, the decay circle, the calendar and feed.xml, and shows at most one
+   * restricted teaser (see lib/watch/lumber-article.ts). There is no way to unlock from the UI.
+   */
+  locked: boolean;
 };
 
 export const WATCH_BOTS: readonly WatchBot[] = [
@@ -24,6 +30,7 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Spy",
     monogram: "LS",
     cadence: "Weekdays ~7 AM, ~12 PM, ~5 PM ET",
+    locked: false,
   },
   {
     id: "defense",
@@ -31,6 +38,7 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Defense",
     monogram: "DW",
     cadence: "Daily digest",
+    locked: false,
   },
   {
     id: "materials",
@@ -38,6 +46,7 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Materials",
     monogram: "CM",
     cadence: "Morning briefing",
+    locked: false,
   },
   {
     id: "lumber",
@@ -45,6 +54,8 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Lumber",
     monogram: "LW",
     cadence: "Daily morning briefing",
+    // Locked: /lumber shows a teaser only; no Lumber cards reach any page or feed.
+    locked: true,
   },
   {
     id: "starlink",
@@ -52,6 +63,7 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Starlink",
     monogram: "SS",
     cadence: "Weekdays ~8:13 AM ET",
+    locked: false,
   },
   {
     id: "morning",
@@ -59,6 +71,7 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Morning",
     monogram: "MB",
     cadence: "Daily Morning Breakdown, early AM ET",
+    locked: false,
   },
   {
     // Elected officials and public offices only. Sample cards for now (lib/watch/civic.ts).
@@ -67,11 +80,17 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     chip: "Civic",
     monogram: "CW",
     cadence: "Public offices · sample cards only",
+    locked: false,
   },
 ];
 
 export function watchBot(id: WatchBotId): WatchBot {
   return WATCH_BOTS.find((bot) => bot.id === id) ?? WATCH_BOTS[0]!;
+}
+
+/** True when the source is locked. Pass a bot list to test other settings. */
+export function isLocked(id: WatchBotId, bots: readonly WatchBot[] = WATCH_BOTS): boolean {
+  return bots.find((bot) => bot.id === id)?.locked === true;
 }
 
 export function isWatchBotId(value: string | null | undefined): value is WatchBotId {
@@ -104,6 +123,8 @@ export type WatchCard = {
   /** Text the briefing put after the source link, e.g. "(event Nov 25, 2 days old)". */
   sourceNote: string | null;
   flag: WatchFlag;
+  /** True for the single teaser card that stands in for a locked source. */
+  restricted?: boolean;
   /** True for placeholder cards (fictional content, no real source). Shown as SAMPLE. */
   sample?: boolean;
   /** Civic Watch cards only: the public office the card is about. */

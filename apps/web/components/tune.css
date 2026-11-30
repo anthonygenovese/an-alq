@@ -1,0 +1,331 @@
+/* SPDX-License-Identifier: MIT */
+.tune {
+  --tune-ok: #5fd68f;
+  display: grid;
+  gap: 16px;
+  max-width: 44rem;
+  padding: 28px 22px 40px;
+}
+
+html[data-theme="light"] .tune {
+  --tune-ok: #17703b;
+}
+
+.tune-top {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 120px;
+}
+
+.tune-top h1 {
+  margin: 8px 0 0;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.tune-meter {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px 16px 18px;
+  border: 1px solid var(--line);
+  background: var(--chart-panel);
+}
+
+.tune-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  min-height: 1em;
+  margin: 0;
+  font-size: clamp(72px, 18vw, 120px);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tune-meter.has-note .tune-note {
+  color: var(--text);
+}
+
+.tune-meter.is-in-tune .tune-note {
+  color: var(--tune-ok);
+}
+
+.tune-note-octave {
+  min-width: 0.6em;
+  font-size: 0.42em;
+  color: var(--muted);
+}
+
+.tune-cents {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tune-verdict {
+  min-width: 7ch;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tune-meter.is-in-tune .tune-verdict,
+.tune-meter.is-in-tune .tune-cents {
+  color: var(--tune-ok);
+}
+
+.tune-bar {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.tune-bar-zone {
+  position: absolute;
+  top: 0;
+  bottom: 18px;
+  left: 45%;
+  width: 10%;
+  background: color-mix(in srgb, var(--tune-ok) 18%, transparent);
+}
+
+.tune-bar-center {
+  position: absolute;
+  top: 0;
+  bottom: 18px;
+  left: 50%;
+  width: 1px;
+  background: var(--chart-stroke);
+}
+
+.tune-bar-track {
+  position: absolute;
+  inset: 0 0 18px 0;
+  transition: transform 90ms linear;
+  will-change: transform;
+}
+
+.tune-bar-needle {
+  position: absolute;
+  top: 2px;
+  bottom: 0;
+  left: calc(50% - 2px);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+
+.tune-meter.has-note .tune-bar-needle {
+  background: var(--accent);
+}
+
+.tune-meter.is-in-tune .tune-bar-needle {
+  background: var(--tune-ok);
+}
+
+.tune-bar-scale {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.tune-hz {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tune-hz span {
+  color: var(--muted);
+}
+
+.tune-controls {
+  display: grid;
+  gap: 8px;
+}
+
+.tune-primary,
+.tune-play,
+.tune-step,
+.tune-ref select,
+.tune-a4 input {
+  min-height: 44px;
+  border: 1px solid var(--control-line);
+  background: var(--bg-2);
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.tune-primary {
+  justify-self: start;
+  min-width: 160px;
+  padding: 0 18px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent-edge);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tune-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tune-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tune-status.is-listening {
+  color: var(--tune-ok);
+}
+
+.tune-status.is-denied,
+.tune-status.is-error,
+.tune-status.is-insecure,
+.tune-status.is-unsupported {
+  color: var(--text);
+  border-left: 2px solid var(--accent);
+  padding-left: 10px;
+}
+
+.tune-ref {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+}
+
+.tune-ref h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tune-ref-row {
+  display: flex;
+  gap: 8px;
+}
+
+.tune-step {
+  width: 44px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.tune-ref select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+.tune-play {
+  min-width: 76px;
+  padding: 0 14px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tune-play[aria-pressed="true"] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent-edge);
+}
+
+.tune-ref-hz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tune-link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tune-a4 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tune-a4 input {
+  width: 96px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tune-foot {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tune button:focus-visible,
+.tune select:focus-visible,
+.tune input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .tune-top {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tune-bar-track {
+    transition: none;
+  }
+}
+
+/* iOS zooms into inputs under 16px; keep form controls at 16px on phones. */
+@media (max-width: 860px) {
+  .tune-ref select,
+  .tune-a4 input {
+    font-size: 16px;
+  }
+}

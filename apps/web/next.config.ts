@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
+  // VERCEL_ENV ("production" | "preview" | "development") inlined at build time, so the client
+  // can tell a production deployment from a preview. Read-only; no Vercel env is changed.
+  env: { NEXT_PUBLIC_DEPLOY_ENV: process.env.VERCEL_ENV ?? "" },
   transpilePackages: ["@an-alq/sim", "@an-alq/relay", "@an-alq/emitters"],
   turbopack: {
     root: path.resolve(here, "../.."),

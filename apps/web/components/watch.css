@@ -729,3 +729,11 @@ html[data-theme="light"] .watch {
 .watch-card-source .watch-also {
   color: var(--bot-anq);
 }
+
+/* RELAY's list fills in after mount (it needs the wall clock); FEED's chip filter applies after
+   mount too. Reserve a screen of height so the placeholder and the cards take the same space
+   above the footer and nothing below them jumps on a tab switch. */
+.watch-list {
+  min-height: calc(100svh - 57px);
+  align-content: start;
+}

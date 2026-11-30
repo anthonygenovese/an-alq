@@ -77,7 +77,7 @@ input {
 }
 
 .shell {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
@@ -192,7 +192,7 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
 }
 
 .shell-main .app {
-  min-height: calc(100dvh - 57px);
+  min-height: calc(100svh - 57px);
 }
 
 .landing {
@@ -279,7 +279,6 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   line-height: 1;
   text-transform: uppercase;
   transform: translate3d(0, 0, 0);
-  transition: transform 240ms ease;
 }
 
 .theme-toggle-label {
@@ -448,6 +447,12 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* The range loading line holds the trainer's space (at least one screen below the header),
+   so the footer does not jump when the client-only trainer arrives. */
+.range-fallback {
+  min-height: calc(100svh - 57px);
 }
 
 .relay {

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import assert from "node:assert/strict";
 import test from "node:test";
-import { WATCH_BOTS, WATCH_CARDS, sortedCards } from "../lib/watch/data.ts";
+import { WATCH_BOTS } from "../lib/watch/bots.ts";
+import { WATCH_CARDS, sortedCards } from "../lib/watch/data.ts";
 import { buildRss, escapeXml } from "../lib/watch/rss.ts";
 
 test("every card has a known bot, a valid time, a body and an https source", () => {

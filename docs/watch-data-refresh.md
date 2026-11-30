@@ -76,7 +76,56 @@ produces this file. One drop is one delivered briefing.
 | Card shape       | Known bot, ET timestamp, at least one `https` source, valid flag, unique id, no `restricted`, `sample`, `civic` or `alsoBy` fields.                           |
 | Branch           | Refuses `main`, `master`, `release*`, an existing branch name, or a dirty tree. Commits locally; no push.                                                     |
 
-`test/watch-refresh.test.ts` covers the round trip and each refusal.
+| Lumber scope | `--lumber-scope canada` (default) writes only the Canadian thread of the week's Lumber items; `--lumber-scope all` keeps every item. See the rule below. |
+| Lumber privacy | Refuses if the teaser built from the new Lumber cards would name an employer or Geno, if no paragraph clears that check, or if the strip (`TEASER_BLOCKED`) was weakened. |
+| Lumber headline | Prints a note when `LUMBER_EDITORIAL` (hand-written headline and deck) cites card ids that are no longer in the data; rewrite it on the same branch. Tests fail until then. |
+
+`test/watch-refresh.test.ts` and `test/lumber-guard.test.ts` cover the round trip and each refusal.
+
+### The Canadian rule (`--lumber-scope canada`)
+
+A Lumber item is in the Canadian thread when any one of these holds (`isCanadian` in the script):
+
+1. the exporter tagged it `"region": "Canada"` (case-insensitive);
+2. its section or title is, or starts with, "Canada" or "Canadian";
+3. its title or body mentions Canada, Canadian, Ottawa, B.C. or BC, British Columbia, Quebec or
+   Québec, Ontario, Alberta, New Brunswick, Nova Scotia, Manitoba, Saskatchewan, Newfoundland,
+   "softwood duties", "softwood lumber dispute", or a C$ amount.
+
+Everything else is left out: US futures and prices, Europe, Africa, Chile and so on. Whole words
+only, so "BCE" or "Canadarm" do not count. On this week's data the canada scope keeps 4 of 11
+Lumber items (the federal strategy, the CBC Atlantic note, duties, the New Brunswick hearing).
+The employer and Geno paragraph skip still applies to the teaser.
+
+## Monday ~7 AM ET Lumber refresh
+
+1. **Input:** on the Grok Bot box, export the past 7 days of Lumber Watch briefings (plus any
+   other bots being refreshed) to `drops.json` in the format above.
+2. **Dry run:** `node --experimental-strip-types scripts/refresh-watch-data.ts --input drops.json --check`.
+   The default `--lumber-scope canada` applies. It refuses to run unless Lumber is locked and the
+   privacy strip holds, and it prints how many Lumber items were kept.
+3. **Branch only:** run again with `--branch watch-refresh/YYYY-MM-DD`. It commits on a new local
+   branch. Rewrite `LUMBER_EDITORIAL` on that branch if the script printed the note.
+4. **Checks:** `pnpm test` and `pnpm build`. The build runs the Lumber lock guard before and after
+   `next build`, so a leak or an unlock stops it.
+5. **Preview:** push the branch (never `main`) and review the protected Vercel preview of `/lumber`,
+   `/feed`, `/relay` and `/feed.xml`. The lock stays on: `/lumber` shows only the teaser.
+6. **No PR, no prod:** opening a PR and anything to do with production stay with Geno.
+
+## Lumber lock guard (blocks the build)
+
+`apps/web/scripts/lumber-guard.ts` is part of the web `build` script:
+`pnpm guard:lumber source && … && next build && pnpm guard:lumber output`. Vercel runs that
+script for every deployment and CI runs it via `pnpm -r build`, so a non-zero exit means no
+deployment and a red check.
+
+- **source** (before the build): Lumber must be `locked: true`; `TEASER_BLOCKED` must still block
+  FEA, Irving, J.D. Irving, Schwaiger and Geno; the Lumber page and components may have no input,
+  form, password, sign-in, unlock wording, or any button besides the popup's Close.
+- **output** (after the build): every built page, RSC payload, segment, `feed.xml` body and static
+  client file is scanned for sentinels taken from every Lumber card (minus the teaser), for the
+  employer names, and for "Geno" on `/lumber`; `/lumber` must have its popup and nothing to type
+  into.
 
 ## Automating it: two options
 

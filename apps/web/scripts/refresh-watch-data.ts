@@ -7,7 +7,7 @@
  *   node --experimental-strip-types scripts/refresh-watch-data.ts --export drops.json
  *   node --experimental-strip-types scripts/refresh-watch-data.ts --input drops.json [--check]
  *   node --experimental-strip-types scripts/refresh-watch-data.ts --input drops.json \
- *     --branch watch-refresh/2026-11-30
+ *     --branch watch-refresh/2026-11-30 [--lumber-scope canada|all]
  *
  * Input format (docs/watch-data-refresh.md has the full spec):
  *   { "version": 1, "drops": [ { "bot", "briefingId", "briefingTitle", "briefingLabel",
@@ -22,7 +22,12 @@
  *   - Dedupe: Spy/an-alq pairs are kept as originals in data.ts and collapsed at render time;
  *     the run prints the pairs that will collapse (lib/watch/dedupe.ts).
  *   - Every card: a known bot, an ET-offset timestamp, at least one https source, a valid flag,
- *     a unique id; no "restricted" or "sample" fields.
+ *     a unique id; no "restricted", "sample" or "locked" fields.
+ *   - Lumber scope (--lumber-scope, default "canada"): only the Canadian thread of the week's
+ *     Lumber Watch items is written (isCanadian below); "all" keeps every Lumber item.
+ *   - Lumber privacy strip: the teaser built from the new Lumber cards must come from a
+ *     paragraph that names no employer and not Geno (TEASER_BLOCKED), and the strip itself must
+ *     still block every one of those names. Otherwise the run is refused.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -30,6 +35,13 @@ import { fileURLToPath } from "node:url";
 import { WATCH_BOTS, isLocked, type WatchBotId, type WatchCard } from "../lib/watch/bots.ts";
 import { WATCH_CARDS } from "../lib/watch/data.ts";
 import { dedupeWithPairs } from "../lib/watch/dedupe.ts";
+import {
+  LUMBER_EDITORIAL,
+  TEASER_BLOCKED,
+  buildLumberArticle,
+  lumberTeaser,
+} from "../lib/watch/lumber-article.ts";
+import { EMPLOYERS, MUST_BLOCK } from "./lumber-guard.ts";
 
 export type DropItem = {
   /** Optional; defaults to "<briefingId>-<n>" (or the item's position when n is null). */
@@ -41,6 +53,8 @@ export type DropItem = {
   sources: { label: string; url: string }[];
   sourceNote?: string | null;
   flag?: WatchCard["flag"];
+  /** Optional region tag from the exporter, e.g. "Canada". Used by --lumber-scope only. */
+  region?: string;
 };
 export type Drop = {
   bot: WatchBotId;
@@ -135,7 +149,7 @@ export function checkDrops(
     if (!ISO_ET.test(d.publishedAt ?? ""))
       problems.push(`${where}: publishedAt needs an ET offset`);
     if (!d.items?.length) problems.push(`${where}: no items`);
-    for (const key of ["restricted", "sample", "civic", "alsoBy"])
+    for (const key of ["restricted", "sample", "civic", "alsoBy", "locked"])
       if (key in d) problems.push(`${where}: field "${key}" is not allowed`);
   }
   for (const card of dropsToCards(file)) {
@@ -143,7 +157,7 @@ export function checkDrops(
     const item = raw.items.find(
       (i, idx) => (i.id ?? `${raw.briefingId}-${i.n ?? idx + 1}`) === card.id,
     );
-    for (const key of ["restricted", "sample", "civic", "alsoBy"])
+    for (const key of ["restricted", "sample", "civic", "alsoBy", "locked"])
       if (item && key in item) problems.push(`${card.id}: field "${key}" is not allowed`);
     if (ids.has(card.id)) problems.push(`${card.id}: duplicate id`);
     ids.add(card.id);
@@ -156,6 +170,64 @@ export function checkDrops(
       problems.push(`${card.id}: names a blocked personality account`);
   }
   return problems;
+}
+
+export type LumberScope = "canada" | "all";
+
+/**
+ * The Canadian thread of Lumber Watch. An item is Canadian when ANY of these holds:
+ *   1. its region tag is "Canada" (case-insensitive);
+ *   2. its section or title is, or starts with, "Canada" or "Canadian";
+ *   3. its title or body matches CANADA_KEYWORDS: Canada, Canadian, Ottawa, B.C./BC, British
+ *      Columbia, Quebec/Québec, Ontario, Alberta, New Brunswick, Nova Scotia, Manitoba,
+ *      Saskatchewan, Newfoundland, "softwood duties", "softwood lumber dispute", or a C$ amount.
+ * Everything else (US futures and prices, Europe, Africa, Chile, ...) is left out.
+ */
+export const CANADA_KEYWORDS =
+  /\b(?:Canada|Canadian|Ottawa|British Columbia|Quebec|Québec|Ontario|Alberta|New Brunswick|Nova Scotia|Manitoba|Saskatchewan|Newfoundland)\b|(?<![A-Za-z])B\.C\.|\bBC\b|\bsoftwood (?:duties|lumber dispute)\b|\bC\$\s?\d/;
+
+export function isCanadian(item: Pick<DropItem, "region" | "section" | "title" | "body">): boolean {
+  if (item.region && /^canada$/i.test(item.region.trim())) return true;
+  for (const label of [item.section, item.title])
+    if (label && /^canad(?:a|ian)\b/i.test(label.trim())) return true;
+  return CANADA_KEYWORDS.test(`${item.title ?? ""}\n${item.body}`);
+}
+
+/** Keeps only the Canadian Lumber items for "canada"; other bots are untouched. */
+export function applyLumberScope(file: DropsFile, scope: LumberScope): DropsFile {
+  if (scope === "all") return file;
+  const drops = file.drops
+    .map((d) => (d.bot === "lumber" ? { ...d, items: d.items.filter(isCanadian) } : d))
+    .filter((d) => d.items.length > 0);
+  return { ...file, drops };
+}
+
+/**
+ * The Lumber privacy strip, checked on the cards about to be written: the strip must block every
+ * employer and Geno, and the teaser must come out clean and non-empty.
+ */
+export function checkLumberPrivacy(
+  cards: readonly WatchCard[],
+  blocked: RegExp = TEASER_BLOCKED,
+): string[] {
+  const problems: string[] = [];
+  for (const name of MUST_BLOCK)
+    if (!blocked.test(`x ${name} x`)) problems.push(`privacy strip no longer blocks "${name}"`);
+  const lumber = cards.filter((c) => c.bot === "lumber");
+  if (lumber.length === 0) return problems;
+  const teaser = lumberTeaser(buildLumberArticle(lumber));
+  const text = [teaser.headline, teaser.deck, teaser.lede].join("\n");
+  if (!teaser.lede)
+    problems.push("no Lumber paragraph clears the privacy strip; no teaser possible");
+  if (blocked.test(text) || EMPLOYERS.test(text) || /\bGeno\b/.test(text))
+    problems.push("the Lumber teaser would name an employer or Geno");
+  return problems;
+}
+
+/** LUMBER_EDITORIAL cites card ids; after a refresh the headline and deck need rewriting. */
+export function staleEditorial(cards: readonly WatchCard[]): string[] {
+  const ids = new Set(cards.map((c) => c.id));
+  return LUMBER_EDITORIAL.from.filter((id) => !ids.has(id));
 }
 
 const q = (v: string) => JSON.stringify(v);
@@ -222,10 +294,27 @@ function main(argv: string[]) {
     console.error(`refused: ${problems.length} problem(s)\n- ${problems.join("\n- ")}`);
     process.exit(1);
   }
-  const cards = dropsToCards(file);
+  const scopeArg = arg("--lumber-scope") ?? "canada";
+  if (scopeArg !== "canada" && scopeArg !== "all")
+    throw new Error(`--lumber-scope must be canada or all, not ${scopeArg}`);
+  const scoped = applyLumberScope(file, scopeArg);
+  const cards = dropsToCards(scoped);
+  const lumberIn = dropsToCards(file).filter((c) => c.bot === "lumber").length;
+  const lumberOut = cards.filter((c) => c.bot === "lumber").length;
+  say(`Lumber scope ${scopeArg}: ${lumberOut} of ${lumberIn} Lumber items kept`);
+  const privacy = checkLumberPrivacy(cards);
+  if (privacy.length) {
+    console.error(`refused: ${privacy.join("; ")}`);
+    process.exit(1);
+  }
+  const stale = staleEditorial(cards);
+  if (stale.length)
+    say(
+      `note: rewrite LUMBER_EDITORIAL (lib/watch/lumber-article.ts) on this branch; it cites ${stale.join(", ")}`,
+    );
   const { pairs } = dedupeWithPairs(cards);
   say(
-    `${cards.length} cards from ${file.drops.length} drops; ${pairs.length} Spy/an-alq pair(s) will collapse`,
+    `${cards.length} cards from ${scoped.drops.length} drops; ${pairs.length} Spy/an-alq pair(s) will collapse`,
   );
   for (const [a, b] of pairs) say(`  collapse ${a} + ${b}`);
   if (argv.includes("--check")) return;

@@ -157,6 +157,8 @@ export type WatchEvent = {
   sourceLabel: string | null;
   unconfirmed: boolean;
   flag: WatchFlag;
+  /** True when the card is a placeholder (sample) card. */
+  sample: boolean;
 };
 
 function sentenceAround(text: string, index: number): string {
@@ -195,6 +197,7 @@ export function deriveEvents(cards: readonly WatchCard[]): WatchEvent[] {
           sourceLabel: card.sources[0]?.label ?? null,
           unconfirmed: card.flag !== null,
           flag: card.flag,
+          sample: card.sample === true,
         });
       }
     }

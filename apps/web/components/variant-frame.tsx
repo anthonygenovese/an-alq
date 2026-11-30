@@ -13,13 +13,11 @@ const SURFACES = [
 
 export function VariantFrame({
   variant,
-  enter,
   surfaces = true,
   locked = false,
   children,
 }: {
   variant: "lv1" | "lv2" | "lv3" | "lv4";
-  enter?: { href: string; label: string };
   surfaces?: boolean;
   /** HOME: one fixed, non-scrolling business-card screen. */
   locked?: boolean;
@@ -27,13 +25,6 @@ export function VariantFrame({
 }) {
   return (
     <main className={locked ? `lv ${variant} lv-locked` : `lv ${variant}`}>
-      {enter ? (
-        <div className="lv-tools">
-          <Link className="lv-enter" href={enter.href}>
-            {enter.label}
-          </Link>
-        </div>
-      ) : null}
       {children}
       <footer className="lv-foot">
         <p>{TRAINING_DISCLAIMER}</p>

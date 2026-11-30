@@ -64,14 +64,6 @@ body:has(.lv) .brand-sub {
   color: var(--text);
 }
 
-.lv-tools {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-}
-
-.lv-enter,
 .lv-cta {
   display: inline-flex;
   align-items: center;
@@ -82,16 +74,6 @@ body:has(.lv) .brand-sub {
   font-weight: 650;
   letter-spacing: -0.02em;
   text-transform: none;
-}
-
-.lv-enter {
-  padding: 10px 14px;
-  font-size: 14px;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.lv-enter:hover {
-  transform: translateY(-2px);
 }
 
 .lv-cta {
@@ -534,8 +516,7 @@ html[data-theme="light"] .lv3-crawl {
   .lv4-cube,
   .lv2-scan span,
   .lv3-crawl p,
-  .lv-index,
-  .lv-enter {
+  .lv-index {
     animation: none;
     transition: none;
     opacity: 1;
@@ -668,10 +649,6 @@ body:has(.lv-locked) .shell-main {
 @media (max-width: 860px) {
   .lv4.lv-locked {
     --cube: clamp(84px, 15svh, 140px);
-  }
-
-  .lv-locked .lv-tools {
-    margin-bottom: clamp(2px, 1svh, 12px);
   }
 
   .lv-locked .lv-kicker {

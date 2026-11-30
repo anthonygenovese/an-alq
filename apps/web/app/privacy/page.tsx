@@ -38,12 +38,6 @@ export default function PrivacyPage() {
             choose. Until then the page follows the system preference and does not write a choice.
           </li>
           <li>
-            <code>an-alq.rangeIntroSeen</code> is set after the range page intro finishes or is
-            skipped, so it does not play again. It does not store a place. If this browser blocks
-            local storage, the same flag stays in session storage for the tab, or only in memory
-            until the page closes. It is not sent anywhere.
-          </li>
-          <li>
             <code>an-alq.skill-evidence.v1</code> holds attempt counts, correct counts, and summed
             reaction time, keyed by fictional category and difficulty.
           </li>

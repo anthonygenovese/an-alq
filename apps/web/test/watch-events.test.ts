@@ -97,9 +97,10 @@ test("events come from the data layer without changing it", () => {
 test("event text is the card text as reported", () => {
   const events = deriveEvents(WATCH_CARDS);
   const bodies = new Map(WATCH_CARDS.map((c) => [c.id, c.body]));
-  const court = events.find((e) => e.date === "2026-05-13");
-  assert.ok(court, "May 13 court date from the Dalton card");
-  assert.ok(bodies.get(court.cardId)?.includes("May 13"));
+  const dome = events.find((e) => e.date === "2026-12-11");
+  assert.ok(dome, "Dec 11 Golden Dome deadline from the Defense card");
+  assert.ok(bodies.get(dome.cardId)?.includes("Dec 11"));
+  for (const e of events) assert.ok(e.label.length > 0 && bodies.has(e.cardId), e.id);
 });
 
 test("flag: calendar on by default; off means no events and no badges", () => {

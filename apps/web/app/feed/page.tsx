@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import type { Metadata } from "next";
 import { FeedScreen } from "../../components/feed-screen";
-import { canShowOwnerView, watchCardsFor } from "../../lib/watch/public-view";
+import { WATCH_CARDS, sortedCards } from "../../lib/watch/data";
+import { cardsForActiveSources } from "../../lib/watch/x-sources";
 
 export const metadata: Metadata = {
   title: "Feed",
@@ -10,11 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function FeedPage() {
-  // Public view: cards are stripped here, on the server, before they reach the client.
-  return (
-    <FeedScreen
-      cards={watchCardsFor("public")}
-      ownerHref={canShowOwnerView() ? "/owner/feed" : null}
-    />
-  );
+  return <FeedScreen cards={cardsForActiveSources(sortedCards(WATCH_CARDS))} />;
 }

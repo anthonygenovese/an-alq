@@ -9,7 +9,6 @@ import { calendarEvents, eventsForCard, shortDate, todayET } from "../lib/watch/
 import { DecayCircle } from "./decay-circle";
 import { EventCalendar, calendarDayId } from "./event-calendar";
 import { useTimeDecay } from "./use-time-decay";
-import { ViewBanner } from "./view-banner";
 import { WatchCardView } from "./watch-card";
 import { WatchChips, countByBot, useBotFilter } from "./watch-chips";
 import "./watch.css";
@@ -19,17 +18,13 @@ const WINDOW_KEY = "an-alq.relay.window";
 /**
  * RELAY, live view: only cards inside the decay window, fading on the shared curve and
  * dropping off at the edge. Same data and decay module as FEED. Cards arrive as props from
- * the server page, already stripped for the public view.
+ * the server page, exactly as the bots reported them.
  */
 export function RelayLive({
   cards,
-  ownerHref = null,
-  ownerMode = false,
   showCalendar = false,
 }: {
   cards: readonly WatchCard[];
-  ownerHref?: string | null;
-  ownerMode?: boolean;
   /** SHOW_EVENT_CALENDAR from the server page. False removes the panel and badges. */
   showCalendar?: boolean;
 }) {
@@ -65,9 +60,7 @@ export function RelayLive({
 
   const entries = circle?.entries ?? [];
   const liveIds = new Set(entries.map((e) => e.item.id));
-  const feedBase = ownerMode ? "/owner/feed" : "/feed";
-  const cardHref = (cardId: string) =>
-    liveIds.has(cardId) ? `#${cardId}` : `${feedBase}#${cardId}`;
+  const cardHref = (cardId: string) => (liveIds.has(cardId) ? `#${cardId}` : `/feed#${cardId}`);
   const jumpToDay = (date: string) => {
     setSelectedDay(date);
     setMonth(date.slice(0, 7));
@@ -107,12 +100,11 @@ export function RelayLive({
           ))}
         </div>
       </header>
-      <ViewBanner ownerMode={ownerMode} ownerHref={ownerHref} publicHref="/relay" />
       <p className="watch-note">
         Briefings from the watch bots, newest first. Each card fades as it ages and drops off at the
         edge of the {windowHours}-hour window. The full history stays on{" "}
-        <Link href={ownerMode ? "/owner/feed" : "/feed"}>Feed</Link>. Items marked unconfirmed or
-        unverified are flagged the way the bot published them.
+        <Link href="/feed">Feed</Link>. Items marked unconfirmed or unverified are flagged the way
+        the bot published them.
       </p>
       <div className="watch-layout">
         <aside className="watch-side">
@@ -140,7 +132,7 @@ export function RelayLive({
               {filter === "all"
                 ? `Nothing inside the ${windowHours}-hour window right now.`
                 : `Nothing from ${watchBot(filter).name} inside the ${windowHours}-hour window right now.`}{" "}
-              Older briefings are on <Link href={ownerMode ? "/owner/feed" : "/feed"}>Feed</Link>.
+              Older briefings are on <Link href="/feed">Feed</Link>.
             </p>
           ) : (
             shown.map(({ item, decay }) => (

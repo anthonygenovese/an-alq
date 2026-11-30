@@ -31,15 +31,20 @@ const unlockedBots: WatchBot[] = WATCH_BOTS.map((b) => ({ ...b, locked: false })
 
 /** Distinctive strings from the locked remainder (never in the teaser). */
 const REMAINDER = [
-  "Romcibex",
-  "Kampala",
-  "Trupán",
-  "24.72%",
-  "451,547",
-  "pallet-lumber",
+  "Allison Creek",
+  "Crowsnest Pass",
+  "34.72%",
+  "Wood Central",
+  "NB Power",
+  "C$10 million",
   "Programs are expected to launch by March 2027",
 ];
 const EMPLOYERS = /\b(?:FEA|J\.\s?D\.\s?Irving|Irving|Schwaiger)\b/;
+
+test("remainder strings are real hidden Lumber text (refresh them with the weekly data)", () => {
+  const hidden = LUMBER.map((c) => `${c.title ?? ""} ${c.body}`).join("\n");
+  for (const s of REMAINDER) assert.ok(hidden.includes(s), s);
+});
 
 test("the lock flag: Lumber is locked by default, every other source is not", () => {
   assert.equal(isLocked("lumber"), true);

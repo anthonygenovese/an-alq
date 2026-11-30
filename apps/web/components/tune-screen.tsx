@@ -238,17 +238,19 @@ export function TuneScreen() {
 
   return (
     <main className="tune">
-      <header className="tune-top">
+      {/* A div, not a <header>: the theme switch treats every <header> as an obstacle. */}
+      <div className="tune-top">
         <div>
           <p className="eyebrow">Tune</p>
           <h1>Piano tuner</h1>
         </div>
         <p className="demo-flag">A4 = {a4} Hz</p>
-      </header>
+      </div>
 
       <section
         className={`tune-meter${inTune ? " is-in-tune" : ""}${reading ? " has-note" : ""}`}
         aria-label="Tuner readout"
+        data-toggle-avoid=""
       >
         <p className="tune-note" aria-live="polite">
           <span className="tune-note-name">{reading ? reading.name : "–"}</span>

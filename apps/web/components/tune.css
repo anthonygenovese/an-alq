@@ -311,8 +311,13 @@ html[data-theme="light"] .tune {
 }
 
 @media (max-width: 860px) {
+  /* Stack the A4 flag under the title and keep the right side of the title block clear, so
+     the theme switch has a free slot there instead of landing on the meter. */
   .tune-top {
-    padding-right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-right: 112px;
   }
 }
 

@@ -4,7 +4,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { watchBot, type WatchCard } from "../lib/watch/bots";
-import { DECAY_CONFIG, hoursLabel, isWindowHours, type WindowHours } from "../lib/time-decay";
+import {
+  DECAY_CONFIG,
+  hoursLabel,
+  isWindowHours,
+  liveCircle,
+  type WindowHours,
+} from "../lib/time-decay";
+import { dedupeCards } from "../lib/watch/dedupe";
 import { calendarEvents, eventsForCard, shortDate, todayET } from "../lib/watch/events";
 import { DecayCircle } from "./decay-circle";
 import { EventCalendar, calendarDayId } from "./event-calendar";
@@ -30,8 +37,15 @@ export function RelayLive({
 }) {
   const [windowHours, setWindowHours] = useState<WindowHours>(DECAY_CONFIG.WINDOW_HOURS);
   const [filter, setFilter] = useBotFilter();
-  const { now, circle } = useTimeDecay(cards, windowHours);
-  const events = useMemo(() => calendarEvents(cards, showCalendar), [cards, showCalendar]);
+  // The circle and the All list use the collapsed cards (a Spy/an-alq pair counts once); a bot
+  // chip shows that bot's own cards on the same clock and window.
+  const all = useMemo(() => dedupeCards(cards), [cards]);
+  const { now, circle } = useTimeDecay(all, windowHours);
+  const own = useMemo(
+    () => (now === null ? null : liveCircle(cards, now, { windowHours })),
+    [cards, now, windowHours],
+  );
+  const events = useMemo(() => calendarEvents(all, showCalendar), [all, showCalendar]);
   // Start on the newest briefing's month (same on server and client), not the live clock.
   const [month, setMonth] = useState(() =>
     cards.reduce((max, c) => (c.publishedAt > max ? c.publishedAt : max), "").slice(0, 7),
@@ -59,6 +73,7 @@ export function RelayLive({
   };
 
   const entries = circle?.entries ?? [];
+  const ownEntries = own?.entries ?? [];
   const liveIds = new Set(entries.map((e) => e.item.id));
   const cardHref = (cardId: string) => (liveIds.has(cardId) ? `#${cardId}` : `/feed#${cardId}`);
   const jumpToDay = (date: string) => {
@@ -71,8 +86,8 @@ export function RelayLive({
         ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
     );
   };
-  const shown = filter === "all" ? entries : entries.filter((e) => e.item.bot === filter);
-  const counts = countByBot(entries.map((e) => e.item));
+  const shown = filter === "all" ? entries : ownEntries.filter((e) => e.item.bot === filter);
+  const counts = { ...countByBot(ownEntries.map((e) => e.item)), all: entries.length };
   const sped = circle && circle.accel > 1;
   const caption = circle
     ? `${entries.length} cards on the circle · window ${hoursLabel(circle.effectiveWindowMs)}${

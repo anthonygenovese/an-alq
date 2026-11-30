@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 .watch {
   --bot-spy: #f0b45a;
+  --bot-anq: #6fd3e8;
   --bot-defense: #7fb2e5;
   --bot-materials: #5fcfbf;
   --bot-lumber: #c9a26b;
@@ -15,6 +16,7 @@
 
 html[data-theme="light"] .watch {
   --bot-spy: #8a4d0a;
+  --bot-anq: #0b6478;
   --bot-defense: #1f5c99;
   --bot-materials: #106b5f;
   --bot-lumber: #6e4a1c;
@@ -26,6 +28,9 @@ html[data-theme="light"] .watch {
 
 .watch .bot-spy {
   --bot: var(--bot-spy);
+}
+.watch .bot-anq {
+  --bot: var(--bot-anq);
 }
 .watch .bot-defense {
   --bot: var(--bot-defense);
@@ -715,4 +720,12 @@ html[data-theme="light"] .watch {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* A card two bots published (./lib/watch/dedupe.ts): second bot colour as an inner edge. */
+.watch-card.is-collapsed {
+  box-shadow: inset 3px 0 0 var(--bot-anq);
+}
+.watch-card-source .watch-also {
+  color: var(--bot-anq);
 }

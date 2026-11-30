@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { FLAG_LABEL, OPT_IN_LABEL, OPT_IN_NOTE, watchBot, type WatchCard } from "../lib/watch/bots";
+import {
+  FLAG_LABEL,
+  OPT_IN_LABEL,
+  OPT_IN_NOTE,
+  cardBotLabel,
+  watchBot,
+  type WatchCard,
+} from "../lib/watch/bots";
 import Link from "next/link";
 import { ageLabel, type DecayState } from "../lib/time-decay";
 import { DecayRing } from "./decay-ring";
@@ -40,7 +47,7 @@ export function WatchCardView({
       id={card.id}
       className={`watch-card bot-${card.bot}${card.flag ? " is-flagged" : ""}${
         card.civic?.optIn === "out" ? " is-opted-out" : ""
-      }${card.restricted ? " is-restricted" : ""}`}
+      }${card.restricted ? " is-restricted" : ""}${card.alsoBy ? " is-collapsed" : ""}`}
       data-opt-in={card.civic?.optIn}
       style={{ opacity }}
     >
@@ -50,7 +57,7 @@ export function WatchCardView({
         </span>
         <div className="watch-card-who">
           <p className="watch-card-source">
-            <strong>{bot.name}</strong>
+            <strong>{cardBotLabel(card)}</strong>
             <span aria-hidden="true"> · </span>
             <span>{card.briefingLabel}</span>
           </p>

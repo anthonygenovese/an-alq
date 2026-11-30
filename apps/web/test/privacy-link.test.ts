@@ -59,7 +59,27 @@ const pages: { name: string; files: string[] }[] = [
   },
   {
     name: "RELAY",
-    files: ["apps/web/app/relay/page.tsx", "apps/web/components/relay-board.tsx"],
+    files: [
+      "apps/web/app/relay/page.tsx",
+      "apps/web/components/relay-board.tsx",
+      "apps/web/components/relay-live.tsx",
+    ],
+  },
+  {
+    name: "TUNE",
+    files: ["apps/web/app/tune/page.tsx", "apps/web/components/tune-screen.tsx"],
+  },
+  {
+    name: "FEED",
+    files: [
+      "apps/web/app/feed/page.tsx",
+      "apps/web/components/feed-screen.tsx",
+      "apps/web/components/watch-card.tsx",
+    ],
+  },
+  {
+    name: "calendar",
+    files: ["apps/web/components/event-calendar.tsx"],
   },
   {
     name: "node detail",

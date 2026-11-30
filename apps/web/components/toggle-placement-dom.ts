@@ -9,8 +9,10 @@ import {
   type TogglePlacementScene,
 } from "../lib/toggle-placement";
 
+/** `[data-toggle-avoid]` marks a whole panel (e.g. the tuner meter) the switch must not sit on,
+ *  even where the panel has no text or controls under the sampled point. */
 const CONTROL_SELECTOR =
-  "a, button, input, textarea, select, canvas, svg, nav, header, summary, label";
+  "a, button, input, textarea, select, canvas, svg, nav, header, summary, label, [data-toggle-avoid]";
 
 /** The HOME privacy tab positions itself relative to the toggle, so it must not also
  *  push the toggle around (the two would chase each other down the edge). */

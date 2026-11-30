@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RangePage() {
   return (
-    <Suspense fallback={<p className="page-fallback">Opening the range…</p>}>
+    <Suspense fallback={<p className="page-fallback range-fallback">Opening the range…</p>}>
       <RangeScreen />
     </Suspense>
   );

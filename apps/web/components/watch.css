@@ -1,0 +1,739 @@
+/* SPDX-License-Identifier: MIT */
+.watch {
+  --bot-spy: #f0b45a;
+  --bot-anq: #6fd3e8;
+  --bot-defense: #7fb2e5;
+  --bot-materials: #5fcfbf;
+  --bot-lumber: #c9a26b;
+  --bot-starlink: #b49cf0;
+  --bot-morning: #f08fa8;
+  --bot-civic: #8fd47a;
+  --flag: #ffb35c;
+  display: grid;
+  gap: 16px;
+  padding: 28px 22px 40px;
+}
+
+html[data-theme="light"] .watch {
+  --bot-spy: #8a4d0a;
+  --bot-anq: #0b6478;
+  --bot-defense: #1f5c99;
+  --bot-materials: #106b5f;
+  --bot-lumber: #6e4a1c;
+  --bot-starlink: #5b3fb0;
+  --bot-morning: #9b2c4e;
+  --bot-civic: #2f6b1f;
+  --flag: #9a3d00;
+}
+
+.watch .bot-spy {
+  --bot: var(--bot-spy);
+}
+.watch .bot-anq {
+  --bot: var(--bot-anq);
+}
+.watch .bot-defense {
+  --bot: var(--bot-defense);
+}
+.watch .bot-materials {
+  --bot: var(--bot-materials);
+}
+.watch .bot-lumber {
+  --bot: var(--bot-lumber);
+}
+.watch .bot-starlink {
+  --bot: var(--bot-starlink);
+}
+.watch .bot-morning {
+  --bot: var(--bot-morning);
+}
+.watch .bot-civic {
+  --bot: var(--bot-civic);
+}
+
+.watch-top {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 120px;
+}
+
+.watch-top h1 {
+  margin: 8px 0 0;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.watch-note {
+  max-width: 48rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.watch-note a,
+.watch-empty a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.watch-window {
+  display: inline-flex;
+}
+
+.watch-window button,
+.watch-rss {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  background: var(--bg-2);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.watch-window button + button {
+  border-left: 0;
+}
+
+.watch-window button[aria-pressed="true"] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent-edge);
+}
+
+.watch-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.watch-side {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.decay-circle {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.decay-circle svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  overflow: visible;
+}
+
+.decay-circle figcaption {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.decay-circle-rim {
+  fill: var(--chart-panel);
+  stroke: var(--chart-stroke);
+  stroke-width: 1.2;
+}
+
+.decay-circle-ring,
+.decay-circle-spoke {
+  fill: none;
+  stroke: var(--chart-stroke-faint);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.decay-dot {
+  fill: var(--bot);
+  transition:
+    transform 900ms ease,
+    opacity 900ms ease;
+}
+
+.decay-circle-count {
+  fill: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.watch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.watch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--bg-2);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.watch-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bot, var(--accent));
+}
+
+.watch-chip[aria-pressed="true"] {
+  border-color: var(--bot, var(--accent-edge));
+  box-shadow: inset 0 0 0 1px var(--bot, var(--accent-edge));
+}
+
+.watch-chip-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.feed-list {
+  max-width: 44rem;
+}
+
+.watch-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.watch-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--bot);
+  background: var(--chart-panel);
+  transition: opacity 900ms ease;
+}
+
+.watch-card-head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 28px;
+  gap: 10px;
+  align-items: center;
+}
+
+.watch-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--bot);
+  color: var(--bot);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.watch-card-who p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.watch-card-source {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.watch-card-source strong {
+  font-weight: 500;
+}
+
+.watch-card-source span {
+  color: var(--muted);
+}
+
+.watch-card-time {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.decay-ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.5;
+}
+
+.decay-ring-arc {
+  fill: none;
+  stroke: var(--bot, var(--accent));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 900ms ease;
+}
+
+.decay-ring-core {
+  fill: var(--bot, var(--accent));
+  opacity: 0.55;
+}
+
+.watch-flag {
+  justify-self: start;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--flag);
+  color: var(--flag);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.watch-flag::before {
+  content: "⚠ ";
+}
+
+.watch-card-title {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.watch-card-section {
+  color: var(--bot);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.watch-card-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.watch-card-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 11px;
+}
+
+.watch-card-sources a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.watch-card-sources a::after {
+  content: " ↗";
+  text-decoration: none;
+}
+
+.watch-card-note {
+  color: var(--muted);
+}
+
+.watch button:focus-visible,
+.watch a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .watch-top {
+    padding-right: 0;
+  }
+
+  .watch-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .watch-side {
+    position: static;
+  }
+
+  .decay-circle svg {
+    max-width: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decay-dot,
+  .decay-ring-arc,
+  .watch-card {
+    transition: none;
+  }
+}
+
+/* Event calendar: fixed 6-week grid so switching months never changes the panel height. */
+.event-cal {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--chart-panel);
+}
+
+.event-cal-toggle {
+  display: none;
+}
+
+.event-cal-head {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+}
+
+.event-cal-head p {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.event-cal-head button {
+  min-height: 36px;
+  border: 1px solid var(--control-line);
+  background: var(--bg-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.event-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 18px repeat(6, 30px);
+  gap: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-cal-wd {
+  color: var(--muted);
+  text-align: center;
+}
+
+.event-cal-day {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+
+.event-cal-day.has-events {
+  position: relative;
+  padding: 0;
+  border-color: var(--bot);
+  background: color-mix(in srgb, var(--bot) 14%, transparent);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.event-cal-day.is-today {
+  outline: 1px dashed var(--accent);
+  outline-offset: -3px;
+}
+
+.event-cal-day.is-selected {
+  background: var(--bot, var(--accent-fill));
+  color: var(--bg);
+}
+
+.event-cal-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.event-cal-list-head p {
+  margin: 0;
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.event-cal-link {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.event-cal-list {
+  display: grid;
+  gap: 8px;
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.event-cal-item {
+  display: grid;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 2px solid var(--bot);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.event-cal-item p {
+  margin: 0;
+}
+
+.event-cal-when span {
+  color: var(--muted);
+}
+
+.event-cal-label {
+  overflow-wrap: anywhere;
+}
+
+.event-cal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.event-cal-links a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.event-cal-none {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.watch-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.watch-badge {
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.watch-badge::before {
+  content: "◷ ";
+}
+
+.watch-badge:hover {
+  color: var(--text);
+}
+
+@media (max-width: 860px) {
+  .event-cal-toggle {
+    display: block;
+    min-height: 40px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .event-cal-toggle::after {
+    content: " ▾";
+    color: var(--muted);
+  }
+
+  .event-cal.is-open .event-cal-toggle::after {
+    content: " ▴";
+  }
+
+  .event-cal:not(.is-open) .event-cal-body {
+    display: none;
+  }
+
+  .event-cal-body {
+    display: grid;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 861px) {
+  .event-cal-body {
+    display: grid;
+    gap: 10px;
+  }
+}
+
+/* Civic Watch: public-office tags, holder block and opt-in / opt-out note. */
+.watch-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.watch-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.watch-tag.opt-in {
+  border-color: var(--bot, var(--accent));
+  color: var(--bot, var(--accent));
+}
+
+.watch-sample-tag {
+  border-style: dashed;
+}
+
+.watch-civic {
+  display: grid;
+  gap: 2px;
+}
+
+.watch-civic-holder {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.watch-civic-office {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.watch-civic-note {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--bot);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.watch-card.is-opted-out {
+  border-style: dashed;
+}
+
+.watch-card.is-opted-out .watch-card-body,
+.watch-card.is-opted-out .watch-card-title {
+  color: var(--muted);
+}
+
+.watch-civic-note.opt-out {
+  border-left-style: dashed;
+  font-style: italic;
+}
+
+.event-cal-sample {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Locked sources: muted chip with a lock, restricted teaser card. */
+.watch-chip.is-locked {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.lock-icon {
+  vertical-align: -1px;
+}
+
+.watch-restricted-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: var(--bot, var(--accent));
+  color: var(--bot, var(--accent));
+}
+
+.watch-restricted-link {
+  margin: 0;
+  font-size: 12px;
+}
+
+.watch-restricted-link a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A card two bots published (./lib/watch/dedupe.ts): second bot colour as an inner edge. */
+.watch-card.is-collapsed {
+  box-shadow: inset 3px 0 0 var(--bot-anq);
+}
+.watch-card-source .watch-also {
+  color: var(--bot-anq);
+}
+
+/* RELAY's list fills in after mount (it needs the wall clock); FEED's chip filter applies after
+   mount too. Reserve a screen of height so the placeholder and the cards take the same space
+   above the footer and nothing below them jumps on a tab switch. */
+.watch-list {
+  min-height: calc(100svh - 57px);
+  align-content: start;
+}

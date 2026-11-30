@@ -61,13 +61,12 @@ export function ThemeToggle() {
     const button = buttonRef.current;
     if (!button) return;
     let timer = 0;
-    let measuring = false;
+    let late = 0;
     const heldDown = () => held.current.hover || held.current.focus || held.current.press;
     const embedded =
       typeof navigator !== "undefined" && isInstagramWebView(navigator.userAgent || "");
     const place = () => {
       if (heldDown() || button.matches(":hover, :focus, :focus-visible, :active")) return;
-      measuring = true;
       const shift = measureTogglePlacement(button);
       if (embedded) {
         if (shift && (Math.abs(shift.x) >= 0.5 || Math.abs(shift.y) >= 0.5)) {
@@ -87,9 +86,6 @@ export function ThemeToggle() {
           button.style.transform = `translate3d(${shift.x}px, ${shift.y}px, 0)`;
         }
       }
-      window.setTimeout(() => {
-        measuring = false;
-      }, 0);
     };
     const schedule = () => {
       window.clearTimeout(timer);
@@ -98,21 +94,17 @@ export function ThemeToggle() {
     const release = () => {
       if (!heldDown()) schedule();
     };
+    // Reposition only on a route change (this effect re-runs on pathname) and on resize.
+    // No DOM-mutation or scroll observers: re-measuring on every card fade or list update
+    // moved the switch mid-scroll and shook the page on tab switches. One pass after the first
+    // frame, one after client-loaded content (the tuner, the range) settles.
     const frame = window.requestAnimationFrame(place);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(button);
-    observer.observe(document.documentElement);
-    const mutations = new MutationObserver(() => {
-      if (!measuring) schedule();
-    });
-    mutations.observe(document.body, { childList: true, subtree: true });
-    document.addEventListener("scroll", schedule, { capture: true, passive: true });
+    late = window.setTimeout(place, 900);
     window.addEventListener("resize", schedule);
     window.addEventListener("orientationchange", schedule);
     const narrow = window.matchMedia("(max-width: 860px)");
     narrow.addEventListener("change", schedule);
     window.visualViewport?.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("scroll", schedule);
     const onEnter = () => {
       held.current.hover = true;
     };
@@ -144,14 +136,11 @@ export function ThemeToggle() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
-      observer.disconnect();
-      mutations.disconnect();
-      document.removeEventListener("scroll", schedule, { capture: true });
+      window.clearTimeout(late);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("orientationchange", schedule);
       narrow.removeEventListener("change", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("scroll", schedule);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       button.removeEventListener("pointerenter", onEnter);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   INTRO_STEPS,
@@ -12,6 +13,7 @@ import {
   rangeWaterfallHeld,
   readIntroSeen,
   shouldPlayIntro,
+  shouldRecenter,
   waterfallHeld,
   writeIntroSeen,
   type IntroStep,
@@ -37,7 +39,7 @@ test("timings match the brief, and reduced motion cuts the scroll", () => {
   assert.equal(INTRO_TIMINGS_MS.wait, 2000);
   assert.equal(INTRO_TIMINGS_MS.recenter, 600);
   assert.equal(INTRO_TIMINGS_MS.disclaimer, 6000);
-  assert.equal(INTRO_TIMINGS_MS.pause, 1500);
+  assert.equal(INTRO_TIMINGS_MS.pause, 400);
   assert.equal(INTRO_TIMINGS_MS.den, 5000);
   assert.equal(introStepMs("recenter", false), 600);
   assert.equal(introStepMs("recenter", true), 0);
@@ -51,6 +53,28 @@ test("first visit plays, a seen flag skips, and ?intro=1 replays without being r
   assert.equal(introReplayRequested("?intro=1"), true);
   assert.equal(introReplayRequested("?intro=0"), false);
   assert.equal(introReplayRequested(""), false);
+});
+
+test("?intro=1 is ignored on production, honored on previews and in dev", () => {
+  assert.equal(introReplayRequested("?intro=1", "production"), false);
+  assert.equal(introReplayRequested("?intro=1", "preview"), true);
+  assert.equal(introReplayRequested("?intro=1", "development"), true);
+  assert.equal(introReplayRequested("?intro=1", ""), true);
+});
+
+test("the re-center scroll is skipped on touch, and when the waterfall is already on screen", () => {
+  const onScreen = { viewportHeight: 844, elementTop: 200, elementHeight: 400 };
+  const below = { viewportHeight: 844, elementTop: 700, elementHeight: 400 };
+  assert.equal(shouldRecenter({ coarsePointer: true, ...below }), false);
+  assert.equal(shouldRecenter({ coarsePointer: false, ...onScreen }), false);
+  assert.equal(shouldRecenter({ coarsePointer: false, ...below }), true);
+  assert.equal(shouldRecenter({ coarsePointer: false, ...below, elementTop: -50 }), true);
+});
+
+test("the intro is marked seen when it starts, not when it finishes", () => {
+  const src = readFileSync(new URL("../components/range-intro.tsx", import.meta.url), "utf8");
+  assert.match(src, /useEffect\(\(\) => \{\s*markRangeIntroSeen\(\);\s*\}, \[\]\);/);
+  assert.doesNotMatch(src, /step === "live"\) \{\s*markRangeIntroSeen/);
 });
 
 test("skip and finish share the seen flag, with a storage fallback", () => {

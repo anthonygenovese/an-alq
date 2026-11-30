@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 
+/** VERCEL_ENV at build time ("production", "preview", "development"), or "" locally. */
+// Written out in full so Next inlines it into the client bundle at build time.
+export const DEPLOY_ENV: string = process.env.NEXT_PUBLIC_DEPLOY_ENV ?? "";
+
 export const RANGE_INTRO_SEEN_KEY = "an-alq.rangeIntroSeen";
 const RANGE_INTRO_SEEN_VALUE = "1";
 
@@ -13,7 +17,8 @@ export const INTRO_TIMINGS_MS = {
   wait: 2000,
   recenter: 600,
   disclaimer: 6000,
-  pause: 1500,
+  /** A short fade to the den. The old 1.5 s near-black hold read as a crash on phones. */
+  pause: 400,
   den: 5000,
   fireLight: 500,
   heatSpread: 1500,
@@ -71,10 +76,12 @@ export function shouldPlayIntro(seen: boolean, replay: boolean): boolean {
 }
 
 /**
- * `?intro=1` forces a replay. It never deletes the stored flag.
- * Honored in every build, including production, so a preview can be retuned.
+ * `?intro=1` forces a replay on previews and in dev. It never deletes the stored flag.
+ * Ignored on production: `deployEnv` is VERCEL_ENV inlined at build time (see
+ * next.config.ts, NEXT_PUBLIC_DEPLOY_ENV), so only a production deployment says "production".
  */
-export function introReplayRequested(search: string): boolean {
+export function introReplayRequested(search: string, deployEnv: string = DEPLOY_ENV): boolean {
+  if (deployEnv === "production") return false;
   const query = search.startsWith("?") ? search.slice(1) : search;
   return new URLSearchParams(query).get("intro") === "1";
 }
@@ -125,6 +132,21 @@ export function rangeIntroSeen(): boolean {
 export function markRangeIntroSeen(): void {
   memorySeen = true;
   writeIntroSeen([browserStore("localStorage"), browserStore("sessionStorage")]);
+}
+
+/**
+ * The re-center beat scrolls only when the waterfall is not fully on screen, and never on a
+ * touch device (pointer: coarse), where a scripted scroll fights the reader's finger.
+ */
+export function shouldRecenter(input: {
+  coarsePointer: boolean;
+  viewportHeight: number;
+  elementTop: number;
+  elementHeight: number;
+}): boolean {
+  if (input.coarsePointer) return false;
+  const bottom = input.elementTop + input.elementHeight;
+  return input.elementTop < 0 || bottom > input.viewportHeight;
 }
 
 export function centerScrollTop(

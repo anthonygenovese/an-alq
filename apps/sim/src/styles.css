@@ -220,6 +220,10 @@ h1 {
 .scope-plot {
   min-height: 360px;
   height: 100%;
+  /* The display stays dark in both themes. Under the canvas this is what shows whenever the
+     canvas layer is not painted yet (before first layout, while iOS rebuilds the WebGL layer
+     after a tab switch or context loss); a white box here read as a broken waterfall. */
+  background: #05070b;
 }
 .scope canvas {
   position: absolute;
@@ -1067,7 +1071,6 @@ html[data-theme="light"] .tiers li {
   background: rgba(255, 255, 255, 0.9);
 }
 
-html[data-theme="light"] .scope,
 html[data-theme="light"] .axis,
 html[data-theme="light"] .diff button,
 html[data-theme="light"] .control-row button,

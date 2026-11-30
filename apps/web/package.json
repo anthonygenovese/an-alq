@@ -10,7 +10,8 @@
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
-    "build": "pnpm --filter @an-alq/emitters --filter @an-alq/relay --filter @an-alq/sim build && next build",
+    "build": "pnpm guard:lumber source && pnpm --filter @an-alq/emitters --filter @an-alq/relay --filter @an-alq/sim build && next build && pnpm guard:lumber output",
+    "guard:lumber": "node --experimental-strip-types scripts/lumber-guard.ts",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "typecheck": "mkdir -p .next/types && touch .next/types/routes.d.ts .next/types/root-params.d.ts && tsc --noEmit",
     "test": "node --experimental-strip-types --test test/*.test.ts"

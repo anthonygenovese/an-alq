@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { RelayBoard } from "../../components/relay-board";
 import { RelayLive } from "../../components/relay-live";
 import { RELAY_SOURCE } from "../../lib/relay-source";
+import { SHOW_EVENT_CALENDAR } from "../../lib/watch/public-config";
+import { canShowOwnerView, watchCardsFor } from "../../lib/watch/public-view";
 
 export const metadata: Metadata = {
   title: "Relay",
@@ -14,5 +16,13 @@ export const metadata: Metadata = {
 
 export default function RelayPage() {
   // Nixle board is kept but disconnected pending Geno's compliance re-review. See lib/relay-source.ts.
-  return RELAY_SOURCE === "nixle" ? <RelayBoard /> : <RelayLive />;
+  if (RELAY_SOURCE === "nixle") return <RelayBoard />;
+  // Public view: cards are stripped here, on the server, before they reach the client.
+  return (
+    <RelayLive
+      cards={watchCardsFor("public")}
+      ownerHref={canShowOwnerView() ? "/owner/relay" : null}
+      showCalendar={SHOW_EVENT_CALENDAR}
+    />
+  );
 }

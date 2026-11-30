@@ -76,6 +76,24 @@
   background: #07090d;
 }
 
+/* A short fade into the den instead of a hard near-black hold (INTRO_TIMINGS_MS.pause). */
+.range-intro-pause {
+  animation: range-pause-fade 400ms ease-out both;
+}
+
+@keyframes range-pause-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.range-intro.is-reduced .range-intro-pause {
+  animation: none;
+}
+
 .range-den-art {
   width: min(920px, 100%);
   height: 100%;

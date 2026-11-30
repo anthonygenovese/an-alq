@@ -8,6 +8,7 @@ import {
   INTRO_SIMULATION_LINE,
   INTRO_TIMINGS_MS,
   centerScrollTop,
+  shouldRecenter,
   introStepMs,
   markRangeIntroSeen,
   nextIntroStep,
@@ -31,9 +32,14 @@ export function RangeIntro({ onLive }: { onLive: () => void }) {
     return plainHeat({ reducedMotion: reduced, instagram, deviceMemory: memory });
   });
 
+  // Mark the intro seen as soon as it starts, so a reload or tab switch mid-intro never
+  // replays it.
+  useEffect(() => {
+    markRangeIntroSeen();
+  }, []);
+
   useEffect(() => {
     if (step === "live") {
-      markRangeIntroSeen();
       onLive();
       return;
     }
@@ -80,10 +86,29 @@ export function RangeIntro({ onLive }: { onLive: () => void }) {
   );
 }
 
+function isCoarsePointer(): boolean {
+  try {
+    return window.matchMedia("(pointer: coarse)").matches;
+  } catch {
+    return false;
+  }
+}
+
 function recenterWaterfall(ms: number): () => void {
   const canvas = document.querySelector("[data-range-waterfall]");
   if (!(canvas instanceof HTMLElement)) return () => {};
   const rect = canvas.getBoundingClientRect();
+  const coarsePointer = isCoarsePointer();
+  if (
+    !shouldRecenter({
+      coarsePointer,
+      viewportHeight: window.innerHeight,
+      elementTop: rect.top,
+      elementHeight: rect.height,
+    })
+  ) {
+    return () => {};
+  }
   const from = window.scrollY;
   const to = centerScrollTop(from, window.innerHeight, rect.top, rect.height);
   if (ms <= 0) {

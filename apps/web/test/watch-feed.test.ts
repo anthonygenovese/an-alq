@@ -22,8 +22,9 @@ test("every card has a known bot, a valid time, a body and an https source", () 
   }
 });
 
-test("all five bots have cards, and unconfirmed items keep their flag", () => {
-  for (const bot of WATCH_BOTS) {
+test("every briefing bot has cards, and unconfirmed items keep their flag", () => {
+  // Civic Watch has sample cards only (lib/watch/civic.ts), covered in civic-watch.test.ts.
+  for (const bot of WATCH_BOTS.filter((b) => b.id !== "civic")) {
     assert.ok(
       WATCH_CARDS.some((card) => card.bot === bot.id),
       bot.id,

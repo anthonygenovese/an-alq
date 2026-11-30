@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type { Metadata } from "next";
 import { FeedScreen } from "../../components/feed-screen";
-import { WATCH_CARDS, sortedCards } from "../../lib/watch/data";
+import { siteCards } from "../../lib/watch/site-cards";
 
 export const metadata: Metadata = {
   title: "Feed",
@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function FeedPage() {
-  return <FeedScreen cards={sortedCards(WATCH_CARDS)} />;
+  return <FeedScreen cards={siteCards()} />;
 }

@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: MIT
 /**
- * The single typed data layer for the watch bots. RELAY (live, decaying view), FEED
- * (archive) and /feed.xml all import WATCH_CARDS from here. Every card carries its `bot`.
+ * SERVER ONLY. The single typed data layer for the watch bots: raw briefing cards, names
+ * intact. Import it from server components, route handlers and tests only. Client components
+ * get cards as props, already run through publicCards() (lib/watch/public-view.ts) unless the
+ * owner view is allowed (never on production). Never mutate these objects.
  *
  * Content: real briefings copied from each bot's chat with Geno. Titles, text and source
  * URLs are as published; only Markdown markup was stripped and inline citations were moved
- * into `sources`. Lines with no source link ("nothing new", "X summary only") are left out
- * because every card needs a linked source. Do not add or reword claims here.
+ * into `sources`. Lines with no source link ("nothing new", "X summary only", unlinked
+ * citations) are left out because every card needs a linked source. Do not add or reword
+ * claims here.
  *
  * `flag` follows the briefing's own wording: "unconfirmed" when it says unconfirmed;
- * "unverified-claim" when it says unverified, not independently confirmed, a company
- * statement, or no official attribution.
+ * "unverified-claim" when it says unverified, not independently confirmed, hasn't been
+ * confirmed, a company statement, or no official attribution.
  *
  * Snapshot (all times ET):
  * - Little Spy Bot: Thu Nov 26 midday + afternoon, Fri Nov 27 morning + midday + afternoon.
@@ -18,93 +21,9 @@
  * - Critical Materials Watch: Sun Nov 29.
  * - Lumber Watch: Fri Nov 27, Sat Nov 28, Sun Nov 29.
  * - Starlink Safety Watch: Thu Nov 26 and Fri Nov 27 morning briefings.
+ * - Morning Briefing (Morning Breakdown bot): Sat Nov 28 and Sun Nov 29.
  */
-
-export type WatchBotId = "spy" | "defense" | "materials" | "lumber" | "starlink";
-
-export type WatchBot = {
-  id: WatchBotId;
-  name: string;
-  /** Chip label inside RELAY and FEED. */
-  chip: string;
-  /** Two-letter avatar monogram. */
-  monogram: string;
-  cadence: string;
-};
-
-export const WATCH_BOTS: readonly WatchBot[] = [
-  {
-    id: "spy",
-    name: "Little Spy Bot",
-    chip: "Spy",
-    monogram: "LS",
-    cadence: "Weekdays ~7 AM, ~12 PM, ~5 PM ET",
-  },
-  {
-    id: "defense",
-    name: "Defense Watch",
-    chip: "Defense",
-    monogram: "DW",
-    cadence: "Daily digest",
-  },
-  {
-    id: "materials",
-    name: "Critical Materials Watch",
-    chip: "Materials",
-    monogram: "CM",
-    cadence: "Morning briefing",
-  },
-  {
-    id: "lumber",
-    name: "Lumber Watch",
-    chip: "Lumber",
-    monogram: "LW",
-    cadence: "Daily morning briefing",
-  },
-  {
-    id: "starlink",
-    name: "Starlink Safety Watch",
-    chip: "Starlink",
-    monogram: "SS",
-    cadence: "Weekdays ~8:13 AM ET",
-  },
-];
-
-export function watchBot(id: WatchBotId): WatchBot {
-  return WATCH_BOTS.find((bot) => bot.id === id) ?? WATCH_BOTS[0]!;
-}
-
-export function isWatchBotId(value: string | null | undefined): value is WatchBotId {
-  return WATCH_BOTS.some((bot) => bot.id === value);
-}
-
-export type WatchSource = { label: string; url: string };
-
-export type WatchFlag = "unconfirmed" | "unverified-claim" | null;
-
-export const FLAG_LABEL: Record<NonNullable<WatchFlag>, string> = {
-  unconfirmed: "Unconfirmed",
-  "unverified-claim": "Unverified claim",
-};
-
-export type WatchCard = {
-  id: string;
-  bot: WatchBotId;
-  briefingId: string;
-  briefingTitle: string;
-  /** e.g. "Morning Global", "Daily digest". Shown after the bot name. */
-  briefingLabel: string;
-  /** When the briefing was delivered, ISO 8601 with the ET offset. */
-  publishedAt: string;
-  section: string | null;
-  n: number | null;
-  title: string | null;
-  body: string;
-  sources: WatchSource[];
-  /** Text the briefing put after the source link, e.g. "(event Nov 25, 2 days old)". */
-  sourceNote: string | null;
-  flag: WatchFlag;
-};
+import type { WatchCard } from "./bots";
 
 export const WATCH_CARDS: readonly WatchCard[] = [
   {
@@ -1310,6 +1229,266 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     ],
     sourceNote: null,
     flag: "unverified-claim",
+  },
+  {
+    id: "morning-2026-11-28-1",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Overnight news",
+    n: null,
+    title: null,
+    body: "Russia's Defence Ministry says it shot down 1,246 Ukrainian drones overnight. Moscow's mayor said more than 400 were headed for the capital, and the Bryansk governor said a drone hit a company bus in Klimovo, wounding nine. That's from Reuters, via The Straits Times.",
+    sources: [
+      {
+        label: "Reuters, via The Straits Times",
+        url: "https://www.straitstimes.com/world/europe/russia-says-it-downed-1246-ukrainian-drones-overnight",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-28-2",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Overnight news",
+    n: null,
+    title: null,
+    body: "Doctors Without Borders says an Israeli strike Friday night on one of its Gaza clinics killed two of its watchmen. The charity says the site was clearly marked and its location had been shared with the Israeli military. Israel says the men were Hamas members but gave no evidence. That's from AP and The Independent.",
+    sources: [
+      {
+        label: "AP",
+        url: "https://apnews.com/article/mideast-israel-gaza-ukraine-libya-israel-houthis-november-28-2026-088cd858cd7def5c2c2296882e6e5be4",
+      },
+      {
+        label: "The Independent",
+        url: "https://www.independent.co.uk/news/world/middle-east/israel-strike-msf-doctors-without-borders-clinic-gaza-b3093134.html",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-28-3",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Overnight news",
+    n: null,
+    title: null,
+    body: "Saudi Arabia says it intercepted a Houthi cruise missile aimed at the Riyadh region, and later a ballistic missile aimed at the south. Houthi media reported Saudi strikes on Sanaa, with at least 15 people wounded. That's from CNA and the Saudi Gazette.",
+    sources: [
+      {
+        label: "CNA",
+        url: "https://www.channelnewsasia.com/world/saudi-arabia-houthis-strikes-riyadh-6589336",
+      },
+      {
+        label: "Saudi Gazette",
+        url: "https://saudigazette.com.sa/article/666588/saudi-arabia/saudi-air-defenses-intercept-cruise-missile-fired-by-houthi-militia-toward-riyadh-region",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-28-4",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Overnight news",
+    n: null,
+    title: null,
+    body: "UKMTO, the British maritime agency, says armed people boarded a cargo ship about 64 nautical miles southwest of Balhaf, Yemen, at 1:30 AM ET and took command of it. No group has been named. That's from Anadolu, citing UKMTO.",
+    sources: [
+      {
+        label: "Anadolu, citing UKMTO",
+        url: "https://www.aa.com.tr/en/middle-east/armed-persons-boarded-seized-cargo-ship-off-yemen-says-uk-maritime-agency-says/4141250",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-28-5",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Zack X and Associates",
+    n: null,
+    title: null,
+    body: "Friday afternoon, Zak X posted that, in his view, Nick Shirley mostly cares when it benefits him and is focused on selling merch, and that he felt left without support. He also posted a memorial note for Charlie Kirk. Here are his post on Shirley and his memorial post.",
+    sources: [
+      {
+        label: "his post on Shirley",
+        url: "https://x.com/GDaddyzs/status/2126382383947776130",
+      },
+      {
+        label: "his memorial post",
+        url: "https://x.com/GDaddyzs/status/2126397345730318371",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-28-6",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Dalton (aka Death, Death-Early, Chud the Builder)",
+    n: null,
+    title: null,
+    body: "On an indictment, there's no public indictment or trial date yet. The May 13 courthouse shooting case went to the Montgomery County grand jury on May 21, and he isn't on the November trial dockets I checked. That's from Clarksville Now and the county court dockets.",
+    sources: [
+      {
+        label: "Clarksville Now",
+        url: "https://clarksvillenow.com/local/courthouse-shooters-bond-reset-at-1-million-detectives-find-body-armor-ticket-to-istabul/",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-28-7",
+    bot: "morning",
+    briefingId: "morning-2026-11-28",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-28T06:50:00-05:00",
+    section: "Dalton (aka Death, Death-Early, Chud the Builder)",
+    n: null,
+    title: null,
+    body: "On his bond terms, he's been out since early August on house arrest with GPS, no weapons, and two partial gag orders. He went back to streaming Oct 15, and no violation or move to revoke his bond has been reported. That's from WSMV and Dexerto.",
+    sources: [
+      {
+        label: "WSMV",
+        url: "https://www.wsmv.com/2026/08/10/social-media-influencer-chud-builder-has-bonded-out-middle-tennessee-jail-following-his-attempted-murder-charge-heres-what-we-know/",
+      },
+      {
+        label: "Dexerto",
+        url: "https://www.dexerto.com/entertainment/chudthebuilder-returns-to-streaming-while-facing-attempted-murder-charge-3419399/",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-29-1",
+    bot: "morning",
+    briefingId: "morning-2026-11-29",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-29T05:01:00-05:00",
+    section: "Overnight news",
+    n: null,
+    title: null,
+    body: "Spain is holding a snap national election that could put the far-right Vox party into government for the first time since Franco and end Pedro Sánchez's time in office. (dailysummaryof.com; slovaknews.com)",
+    sources: [
+      {
+        label: "dailysummaryof.com",
+        url: "https://dailysummaryof.com/world/2026-11-29",
+      },
+      {
+        label: "slovaknews.com",
+        url: "https://slovaknews.com/en/briefing",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-29-2",
+    bot: "morning",
+    briefingId: "morning-2026-11-29",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-29T05:01:00-05:00",
+    section: "Overnight news",
+    n: null,
+    title: null,
+    body: "Federal regulators shut down United Fidelity Bank, the largest U.S. bank failure in more than two years. First Citizens Bank is taking over its deposits and its 22 branches, which reopen by Monday. The FDIC puts the cost at about 1.83 billion dollars. (AP News Summary, guardonline.com)",
+    sources: [
+      {
+        label: "guardonline.com",
+        url: "https://guardonline.com",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-29-3",
+    bot: "morning",
+    briefingId: "morning-2026-11-29",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-29T05:01:00-05:00",
+    section: "Nick Shirley and Associates",
+    n: null,
+    title: null,
+    body: "Quiet. Nick Shirley posted only two short replies yesterday, including one about people exposing fraud. Nothing new of substance.",
+    sources: [
+      {
+        label: "x.com/nickshirleyy",
+        url: "https://x.com/nickshirleyy",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "morning-2026-11-29-4",
+    bot: "morning",
+    briefingId: "morning-2026-11-29",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-29T05:01:00-05:00",
+    section: "Zack X and Associates",
+    n: null,
+    title: null,
+    body: "Zack X posted from Minneapolis on Friday and Saturday, with videos from George Floyd Square, the Mall of America, and outside a courthouse. He also claimed a Minneapolis city council member assaulted him. That claim is his alone and hasn't been confirmed.",
+    sources: [
+      {
+        label: "x.com/gdaddyzs",
+        url: "https://x.com/gdaddyzs",
+      },
+    ],
+    sourceNote: null,
+    flag: "unverified-claim",
+  },
+  {
+    id: "morning-2026-11-29-5",
+    bot: "morning",
+    briefingId: "morning-2026-11-29",
+    briefingTitle: "Morning Breakdown",
+    briefingLabel: "Morning Breakdown",
+    publishedAt: "2026-11-29T05:01:00-05:00",
+    section: "Jake Lang & ““Associates””",
+    n: null,
+    title: null,
+    body: "Nothing substantive new. His only post in the last day was commentary criticizing Philadelphia District Attorney Larry Krasner. I found no new events, protests, or legal developments.",
+    sources: [
+      {
+        label: "x.com/JakeLang",
+        url: "https://x.com/JakeLang",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
   },
 ];
 

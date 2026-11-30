@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
  * Watch-bot registry and card types. Safe for client components: no briefing content here.
- * The cards themselves live in ./data.ts, which only server code may import (the public
- * pages strip personalities on the server before anything reaches the browser).
+ * The cards themselves live in ./data.ts and reach client components as props.
  */
 
 export type WatchBotId = "spy" | "defense" | "materials" | "lumber" | "starlink" | "morning";

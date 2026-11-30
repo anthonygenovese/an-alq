@@ -1,0 +1,252 @@
+/* SPDX-License-Identifier: MIT */
+/* Lumber Watch feature story. Original layout; system serif stack; an-alq theme colours. */
+.lumber {
+  --lumber-serif:
+    Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  padding: 28px 22px 64px;
+}
+
+.lumber-story {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.lumber-head {
+  max-width: 820px;
+  margin: 0 auto 28px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+
+.lumber-kicker {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lumber-headline {
+  margin: 0;
+  font-family: var(--lumber-serif);
+  font-size: clamp(30px, 4.6vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.lumber-deck {
+  margin: 14px auto 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-family: var(--lumber-serif);
+  font-size: clamp(17px, 1.8vw, 21px);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.lumber-byline {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumber-byline span:first-child {
+  color: var(--text);
+}
+
+.lumber-body,
+.lumber-teaser {
+  font-family: var(--lumber-serif);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.lumber-body p,
+.lumber-teaser p {
+  margin: 0 0 1em;
+  max-width: 68ch;
+}
+
+.lumber-lede::first-letter {
+  float: left;
+  margin: 0.06em 0.08em 0 0;
+  font-size: 3.2em;
+  line-height: 0.8;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lumber-subhead {
+  margin: 1.4em 0 0.4em;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  break-after: avoid;
+}
+
+.lumber-section {
+  break-inside: avoid-column;
+}
+
+.lumber-body sup a {
+  margin-left: 2px;
+  color: var(--accent);
+  font-size: 0.7em;
+  text-decoration: none;
+}
+
+.lumber-flag {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.lumber-notes {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+}
+
+.lumber-notes ol {
+  margin: 0;
+  padding-left: 1.6em;
+  columns: 2 18rem;
+  line-height: 1.6;
+}
+
+.lumber-notes a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lumber-fineprint {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+@media (min-width: 1024px) {
+  .lumber-body {
+    columns: 3 18rem;
+    column-gap: 36px;
+    column-rule: 1px solid var(--line);
+  }
+
+  .lumber-body p {
+    max-width: none;
+  }
+}
+
+/* Locked teaser */
+.lumber-teaser {
+  max-width: 68ch;
+  margin: 0 auto;
+}
+
+.lumber-cutoff {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 6px 0 24px;
+  filter: blur(2px);
+}
+
+.lumber-cutoff::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, var(--bg) 85%);
+}
+
+.lumber-ghost-line {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+}
+
+.lumber-disclaimer {
+  max-width: 68ch;
+  margin: 8px auto 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.restricted-modal[hidden] {
+  display: none;
+}
+
+.restricted-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+
+.restricted-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.restricted-modal-card {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(360px, 100%);
+  padding: 22px;
+  border: 1px solid var(--accent-edge, var(--line-strong));
+  background: var(--panel, var(--bg));
+  text-align: center;
+}
+
+.restricted-modal-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.restricted-modal-close {
+  justify-self: center;
+  padding: 8px 18px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.restricted-modal-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .lumber {
+    padding: 20px 16px 48px;
+  }
+
+  .lumber-body,
+  .lumber-teaser {
+    font-size: 17px;
+  }
+}

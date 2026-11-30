@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WATCH_BOTS, isWatchBotId, type WatchBotId } from "../lib/watch/data";
+import { WATCH_BOTS, isWatchBotId, type WatchBotId } from "../lib/watch/bots";
 
 export type BotFilter = WatchBotId | "all";
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { FLAG_LABEL, watchBot, type WatchCard } from "../lib/watch/data";
+import { FLAG_LABEL, watchBot, type WatchCard } from "../lib/watch/bots";
 import { ageLabel, type DecayState } from "../lib/time-decay";
 import { DecayRing } from "./decay-ring";
 
@@ -24,10 +24,13 @@ export function WatchCardView({
   card,
   decay,
   fade = true,
+  badges,
 }: {
   card: WatchCard;
   decay: DecayState | null;
   fade?: boolean;
+  /** Date badges from the event calendar. Omitted when the calendar is off. */
+  badges?: { key: string; label: string; onSelect: () => void }[] | undefined;
 }) {
   const bot = watchBot(card.bot);
   const opacity = fade && decay ? decay.opacity : 1;
@@ -70,6 +73,21 @@ export function WatchCardView({
         </h3>
       ) : null}
       <p className="watch-card-body">{card.body}</p>
+      {badges && badges.length > 0 ? (
+        <div className="watch-badges">
+          {badges.map((badge) => (
+            <button
+              key={badge.key}
+              type="button"
+              className="watch-badge"
+              onClick={badge.onSelect}
+              aria-label={`Show ${badge.label} in the calendar`}
+            >
+              {badge.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <ul className="watch-card-sources" aria-label="Sources">
         {card.sources.map((source) => (
           <li key={source.url}>

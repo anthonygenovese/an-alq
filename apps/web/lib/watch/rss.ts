@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import type { WatchBot, WatchCard } from "./data";
+import type { WatchBot, WatchCard } from "./bots";
 
 export const SITE_URL = "https://an-alq.com";
 

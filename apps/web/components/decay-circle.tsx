@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { WATCH_BOTS, type WatchBotId, type WatchCard } from "../lib/watch/data";
+import { WATCH_BOTS, type WatchBotId, type WatchCard } from "../lib/watch/bots";
 import type { CircleEntry } from "../lib/time-decay";
 
 const SIZE = 220;

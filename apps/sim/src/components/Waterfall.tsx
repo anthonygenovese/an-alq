@@ -15,11 +15,9 @@ import {
 interface WaterfallProps {
   round: TrainingRound;
   paused: boolean;
-  /** When true, do not create the spectrogram or start its frame loop. */
-  hold?: boolean;
 }
 
-export const Waterfall = memo(function Waterfall({ round, paused, hold = false }: WaterfallProps) {
+export const Waterfall = memo(function Waterfall({ round, paused }: WaterfallProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scopeRef = useRef<Spectrogram | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -47,7 +45,6 @@ export const Waterfall = memo(function Waterfall({ round, paused, hold = false }
   // One Spectrogram (and one WebGL context) per mounted canvas. A new round or
   // node entry swaps the data in place instead of tearing the context down.
   useEffect(() => {
-    if (hold) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const scope = new Spectrogram(canvas);
@@ -66,7 +63,7 @@ export const Waterfall = memo(function Waterfall({ round, paused, hold = false }
       scope.destroy();
       scopeRef.current = null;
     };
-  }, [hold]);
+  }, []);
 
   useEffect(() => {
     scopeRef.current?.setRound(round);

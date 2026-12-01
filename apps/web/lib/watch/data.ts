@@ -1693,7 +1693,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     section: null,
     n: 1,
     title: 'Russia says it has started making "Antihornet."',
-    body: "The developer, NPO Kilovatt, says it has begun production of a fixed jammer built to stop Ukraine's Hornet one-way attack drones, and it claims a 100% success rate in tests. That figure comes from the developer and hasn't been checked independently, so treat it as unconfirmed.",
+    body: "The developer, NPO Kilovatt, says it has begun production of a fixed jammer built to stop Ukraine's Hornet one-way attack drones, and it claims 100% effectiveness in an operational report. That figure comes from the developer and hasn't been checked independently, so treat it as unconfirmed.",
     sources: [
       {
         label: "RIA Novosti (Russian state media)",
@@ -1733,7 +1733,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     section: null,
     n: 3,
     title: "The Gulf leads the GPS-spoofing chart.",
-    body: "Aircraft ADS-B data show the Persian Gulf and Strait of Hormuz with 212 spoofed aircraft over the 7 days through Dec 1. The Gulf of Finland, Black Sea, Caucasus, Baltic and the Levant all rate High for the 24 hours through Dec 1. Who's behind it isn't attributed in that data.",
+    body: "Aircraft ADS-B data as of Dec 1, 2026, 11:00 UTC show the Persian Gulf and Strait of Hormuz with 212 spoofed aircraft over the 7 days through Dec 1. The Gulf of Finland, Black Sea, Caucasus, Baltic and the Levant all rate High for the 24 hours through Dec 1. Who's behind it isn't attributed in that data.",
     sources: [
       {
         label: "GNSS RFI Monitor",

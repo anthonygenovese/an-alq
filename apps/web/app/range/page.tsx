@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { RangeLoading } from "../../components/range-loading";
 import { RangeScreen } from "../../components/range-screen";
+import "./range.css";
 
 export const metadata: Metadata = {
   title: "T1 range",
@@ -10,8 +12,16 @@ export const metadata: Metadata = {
 
 export default function RangePage() {
   return (
-    <Suspense fallback={<p className="page-fallback range-fallback">Opening the range…</p>}>
-      <RangeScreen />
-    </Suspense>
+    <>
+      <noscript>
+        <style>{".range-fallback{display:none}"}</style>
+        <p className="page-fallback range-noscript">
+          The range runs in your browser and needs JavaScript. Turn it on, then reload this page.
+        </p>
+      </noscript>
+      <Suspense fallback={<RangeLoading />}>
+        <RangeScreen />
+      </Suspense>
+    </>
   );
 }

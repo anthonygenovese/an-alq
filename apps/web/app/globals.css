@@ -20,6 +20,15 @@
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  /* Fixed sun switch footprint. Control rows keep this gutter on the right so they stay
+     clear of the toggle when they scroll through the top of the viewport. */
+  --theme-toggle-top: calc(env(safe-area-inset-top, 0px) + 7px);
+  --theme-toggle-right: calc(env(safe-area-inset-right, 0px) + 14px);
+  --theme-toggle-gutter: calc(env(safe-area-inset-right, 0px) + 128px);
+  /* Frosted glass fill. The icon and label stay fully opaque. */
+  --theme-toggle-fill: rgba(16, 22, 28, 0.62);
+  --theme-toggle-fill-solid: rgba(16, 22, 28, 0.92);
+  --theme-toggle-highlight: inset 0 1px 0 rgba(228, 238, 243, 0.16);
 }
 
 /* Light tokens apply on every route once a theme is chosen. Text is at least 4.5:1 on --bg.
@@ -46,6 +55,9 @@ html[data-theme="light"] body {
   --chart-stroke-faint: rgba(18, 34, 42, 0.5);
   --glow: rgba(122, 67, 8, 0.08);
   --shadow: 0 18px 50px rgba(18, 34, 42, 0.12);
+  --theme-toggle-fill: rgba(255, 255, 255, 0.72);
+  --theme-toggle-fill-solid: rgba(255, 255, 255, 0.94);
+  --theme-toggle-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   background: radial-gradient(900px 420px at 8% -10%, var(--glow), transparent 55%), var(--bg);
   color: var(--text);
 }
@@ -57,6 +69,8 @@ html[data-theme="light"] body {
 html,
 body {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -80,6 +94,9 @@ input {
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* The only Privacy link on every page. It stays in this footer. Bottom padding keeps the
@@ -284,8 +301,8 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   z-index: 30;
   /* Fixed at the right end of the header row on every page and every screen size. Pure CSS:
      no script measures or moves it, so it never jumps while the page scrolls or resizes. */
-  top: calc(env(safe-area-inset-top, 0px) + 7px);
-  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  top: var(--theme-toggle-top);
+  right: var(--theme-toggle-right);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -295,10 +312,13 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   margin: 0;
   padding: 0 14px 0 12px;
   appearance: none;
-  background: var(--bg-2);
+  background: var(--theme-toggle-fill);
   color: var(--text);
   border: 1px solid var(--control-line);
   border-radius: 999px;
+  box-shadow: var(--theme-toggle-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
   cursor: pointer;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
@@ -307,6 +327,12 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   line-height: 1;
   text-transform: uppercase;
   transition: none;
+}
+
+@supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+  .theme-toggle {
+    background: var(--theme-toggle-fill-solid);
+  }
 }
 
 .theme-toggle-label {
@@ -341,19 +367,10 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   outline-offset: 3px;
 }
 
-/* Keep the header's own content out from under the pinned toggle. */
+/* Keep the header, wrapping nav tabs, and other control rows out from under the
+   pinned toggle on every screen size, including after they scroll. */
 .nav {
-  padding-right: calc(env(safe-area-inset-right, 0px) + 128px);
-}
-
-@media (max-width: 860px) {
-  .nav {
-    padding-right: 22px;
-  }
-
-  .nav .brand-link {
-    margin-right: 100px;
-  }
+  padding-right: var(--theme-toggle-gutter);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -729,15 +746,19 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   .relay-layout,
   .facts {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .nav-links {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 
   .nav-links a {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     text-align: center;
   }
 }

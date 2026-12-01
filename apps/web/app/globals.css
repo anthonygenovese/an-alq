@@ -126,9 +126,23 @@ input {
   line-height: 1.55;
 }
 
-.privacy ul {
+.privacy ul,
+.privacy ol {
   margin: 0;
   padding-left: 1.1rem;
+}
+
+.subscribe-url {
+  margin: 18px 0 0;
+}
+
+.subscribe-url code {
+  display: inline-block;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  font-size: 13px;
+  word-break: break-all;
 }
 
 .nav {
@@ -240,7 +254,19 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   font-size: 12px;
 }
 
-.actions a:first-child {
+.actions button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 10px 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.actions a:first-child,
+.actions button:first-child {
   background: var(--accent-fill);
   color: var(--on-accent);
   border-color: var(--accent-edge);
@@ -256,8 +282,10 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
 .theme-toggle {
   position: fixed;
   z-index: 30;
-  top: calc(env(safe-area-inset-top, 0px) + 70px);
-  right: calc(env(safe-area-inset-right, 0px) + 22px);
+  /* Fixed at the right end of the header row on every page and every screen size. Pure CSS:
+     no script measures or moves it, so it never jumps while the page scrolls or resizes. */
+  top: calc(env(safe-area-inset-top, 0px) + 7px);
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -278,7 +306,7 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
-  transform: translate3d(0, 0, 0);
+  transition: none;
 }
 
 .theme-toggle-label {
@@ -313,9 +341,18 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   outline-offset: 3px;
 }
 
+/* Keep the header's own content out from under the pinned toggle. */
+.nav {
+  padding-right: calc(env(safe-area-inset-right, 0px) + 128px);
+}
+
 @media (max-width: 860px) {
-  .theme-toggle {
-    top: calc(env(safe-area-inset-top, 0px) + 118px);
+  .nav {
+    padding-right: 22px;
+  }
+
+  .nav .brand-link {
+    margin-right: 100px;
   }
 }
 

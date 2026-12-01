@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: MIT
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { measureTogglePlacement } from "./toggle-placement-dom";
-import { isInstagramWebView } from "../lib/webview";
+import { useLayoutEffect, useState } from "react";
 import {
   applyTheme,
   flippedTheme,
@@ -15,6 +12,10 @@ import {
   type ThemeChoice,
 } from "../theme";
 
+/**
+ * The dark/light switch. Pinned by CSS to the right end of the header row, so it is always in
+ * the same place, always on screen, and nothing on the page can move it.
+ */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemeChoice>("dark");
 
@@ -53,107 +54,8 @@ export function ThemeToggle() {
   const light = theme === "light";
   const mode = light ? "Light" : "Dark";
   const action = light ? "Switch to dark mode" : "Switch to light mode";
-  const pathname = usePathname();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const held = useRef({ hover: false, focus: false, press: false });
-
-  useEffect(() => {
-    const button = buttonRef.current;
-    if (!button) return;
-    let timer = 0;
-    let late = 0;
-    const heldDown = () => held.current.hover || held.current.focus || held.current.press;
-    const embedded =
-      typeof navigator !== "undefined" && isInstagramWebView(navigator.userAgent || "");
-    const place = () => {
-      if (heldDown() || button.matches(":hover, :focus, :focus-visible, :active")) return;
-      const shift = measureTogglePlacement(button);
-      if (embedded) {
-        if (shift && (Math.abs(shift.x) >= 0.5 || Math.abs(shift.y) >= 0.5)) {
-          const visual = button.getBoundingClientRect();
-          button.style.right = "auto";
-          button.style.transform = "none";
-          button.style.left = `${Math.round(visual.left + shift.x)}px`;
-          button.style.top = `${Math.round(visual.top + shift.y)}px`;
-        }
-      } else {
-        const raw = getComputedStyle(button).transform;
-        const matrix = raw && raw !== "none" ? new DOMMatrix(raw) : new DOMMatrix();
-        if (
-          shift &&
-          (Math.abs(shift.x - matrix.m41) >= 0.5 || Math.abs(shift.y - matrix.m42) >= 0.5)
-        ) {
-          button.style.transform = `translate3d(${shift.x}px, ${shift.y}px, 0)`;
-        }
-      }
-    };
-    const schedule = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(place, 250);
-    };
-    const release = () => {
-      if (!heldDown()) schedule();
-    };
-    // Reposition only on a route change (this effect re-runs on pathname) and on resize.
-    // No DOM-mutation or scroll observers: re-measuring on every card fade or list update
-    // moved the switch mid-scroll and shook the page on tab switches. One pass after the first
-    // frame, one after client-loaded content (the tuner, the range) settles.
-    const frame = window.requestAnimationFrame(place);
-    late = window.setTimeout(place, 900);
-    window.addEventListener("resize", schedule);
-    window.addEventListener("orientationchange", schedule);
-    const narrow = window.matchMedia("(max-width: 860px)");
-    narrow.addEventListener("change", schedule);
-    window.visualViewport?.addEventListener("resize", schedule);
-    const onEnter = () => {
-      held.current.hover = true;
-    };
-    const onLeave = () => {
-      held.current.hover = false;
-      release();
-    };
-    const onDown = () => {
-      held.current.press = true;
-    };
-    const onUp = () => {
-      held.current.press = false;
-      release();
-    };
-    const onFocus = () => {
-      held.current.focus = true;
-    };
-    const onBlur = () => {
-      held.current.focus = false;
-      release();
-    };
-    button.addEventListener("pointerenter", onEnter);
-    button.addEventListener("pointerleave", onLeave);
-    button.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-    button.addEventListener("focus", onFocus);
-    button.addEventListener("blur", onBlur);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-      window.clearTimeout(late);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("orientationchange", schedule);
-      narrow.removeEventListener("change", schedule);
-      window.visualViewport?.removeEventListener("resize", schedule);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-      button.removeEventListener("pointerenter", onEnter);
-      button.removeEventListener("pointerleave", onLeave);
-      button.removeEventListener("pointerdown", onDown);
-      button.removeEventListener("focus", onFocus);
-      button.removeEventListener("blur", onBlur);
-    };
-  }, [pathname]);
-
   return (
     <button
-      ref={buttonRef}
       type="button"
       className="theme-toggle"
       aria-pressed={light}

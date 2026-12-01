@@ -5,7 +5,15 @@
  */
 
 export type WatchBotId =
-  "spy" | "anq" | "defense" | "materials" | "lumber" | "starlink" | "morning" | "civic";
+  | "spy"
+  | "anq"
+  | "defense"
+  | "materials"
+  | "lumber"
+  | "starlink"
+  | "morning"
+  | "civic"
+  | "redteam";
 
 export type WatchBot = {
   id: WatchBotId;
@@ -93,6 +101,15 @@ export const WATCH_BOTS: readonly WatchBot[] = [
     cadence: "Public offices · sample cards only",
     locked: false,
   },
+  {
+    // Source and safety reviews of RELAY updates. Not a news briefing bot.
+    id: "redteam",
+    name: "AN-ALQ Red Team",
+    chip: "Red Team",
+    monogram: "RT",
+    cadence: "RELAY source & safety review",
+    locked: false,
+  },
 ];
 
 export function watchBot(id: WatchBotId): WatchBot {
@@ -120,6 +137,9 @@ export function isWatchBotId(value: string | null | undefined): value is WatchBo
 export type WatchSource = { label: string; url: string };
 
 export type WatchFlag = "unconfirmed" | "unverified-claim" | null;
+
+/** Default "briefing". Review cards are Red Team source/safety passes, not news items. */
+export type WatchCardKind = "briefing" | "red-team-review";
 
 export const FLAG_LABEL: Record<NonNullable<WatchFlag>, string> = {
   unconfirmed: "Unconfirmed",
@@ -154,6 +174,12 @@ export type WatchCard = {
   alsoBy?: { bots: WatchBotId[]; ids: string[] };
   /** Civic Watch cards only: the public office the card is about. */
   civic?: CivicDetails;
+  /** Default "briefing". Review cards use their own layout and styling. */
+  kind?: WatchCardKind;
+  /** Non-blocking review notes, shown on red-team-review cards. */
+  notes?: readonly string[];
+  /** When true, the card shows an AI-written label. */
+  aiWritten?: boolean;
 };
 
 /**

@@ -5,15 +5,7 @@
  */
 
 export type WatchBotId =
-  | "spy"
-  | "anq"
-  | "defense"
-  | "materials"
-  | "lumber"
-  | "starlink"
-  | "morning"
-  | "civic"
-  | "redteam";
+  "spy" | "anq" | "defense" | "materials" | "lumber" | "starlink" | "morning" | "civic" | "redteam";
 
 export type WatchBot = {
   id: WatchBotId;
@@ -141,6 +133,9 @@ export type WatchFlag = "unconfirmed" | "unverified-claim" | null;
 /** Default "briefing". Review cards are Red Team source/safety passes, not news items. */
 export type WatchCardKind = "briefing" | "red-team-review";
 
+/** Red Team review outcome. Omit it to show no verdict text. */
+export type WatchReviewVerdict = "pass" | "block";
+
 export const FLAG_LABEL: Record<NonNullable<WatchFlag>, string> = {
   unconfirmed: "Unconfirmed",
   "unverified-claim": "Unverified claim",
@@ -180,6 +175,8 @@ export type WatchCard = {
   notes?: readonly string[];
   /** When true, the card shows an AI-written label. */
   aiWritten?: boolean;
+  /** Red Team review outcome. When omitted, no verdict text is shown. */
+  verdict?: WatchReviewVerdict;
 };
 
 /**

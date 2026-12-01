@@ -24,6 +24,13 @@ export function stampET(iso: string): string {
   return `${STAMP.format(new Date(iso))} ET`;
 }
 
+/** Verdict copy for a Red Team review card. Missing verdicts show no text. */
+export function reviewVerdictText(verdict: WatchCard["verdict"]): string | null {
+  if (verdict === "pass") return "Passed with no source or safety blocks";
+  if (verdict === "block") return "Blocked: a source or safety issue was found";
+  return null;
+}
+
 /**
  * One watch-bot card. RELAY passes a decay state (opacity + ring); FEED passes one for the
  * ring only. Opacity is the only style that changes over time, so aging never reflows.
@@ -43,6 +50,7 @@ export function WatchCardView({
   const bot = watchBot(card.bot);
   const opacity = fade && decay ? decay.opacity : 1;
   const isReview = card.kind === "red-team-review";
+  const verdictText = isReview ? reviewVerdictText(card.verdict) : null;
   return (
     <article
       id={card.id}
@@ -73,9 +81,12 @@ export function WatchCardView({
         />
       </header>
       {isReview ? <p className="watch-review-banner">AN-ALQ Red Team review</p> : null}
-      {isReview ? (
-        <p className="watch-review-verdict" role="status">
-          Passed with no source or safety blocks
+      {verdictText ? (
+        <p
+          className={`watch-review-verdict${card.verdict === "block" ? " is-block" : ""}`}
+          role="status"
+        >
+          {verdictText}
         </p>
       ) : null}
       {card.aiWritten ? <p className="watch-ai-label">AI-written</p> : null}
@@ -127,8 +138,8 @@ export function WatchCardView({
         <div className="watch-review-notes">
           <p className="watch-review-notes-label">Non-blocking notes</p>
           <ol>
-            {card.notes.map((note) => (
-              <li key={note}>{note}</li>
+            {card.notes.map((note, index) => (
+              <li key={`${card.id}-note-${index}`}>{note}</li>
             ))}
           </ol>
         </div>

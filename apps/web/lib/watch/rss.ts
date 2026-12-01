@@ -2,6 +2,7 @@
 import type { WatchBot, WatchCard } from "./bots";
 
 export const SITE_URL = "https://an-alq.com";
+export const FEED_URL = `${SITE_URL}/feed.xml`;
 
 export function escapeXml(value: string): string {
   return value

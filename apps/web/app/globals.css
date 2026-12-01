@@ -20,6 +20,15 @@
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  /* Default home slot matches main: below the header, then the placement engine may shift it.
+     Control rows keep this gutter on the right so they stay clear when they scroll. */
+  --theme-toggle-top: calc(env(safe-area-inset-top, 0px) + 70px);
+  --theme-toggle-right: calc(env(safe-area-inset-right, 0px) + 22px);
+  --theme-toggle-gutter: calc(env(safe-area-inset-right, 0px) + 128px);
+  /* Frosted glass fill. The icon and label stay fully opaque. */
+  --theme-toggle-fill: rgba(16, 22, 28, 0.62);
+  --theme-toggle-fill-solid: rgba(16, 22, 28, 0.92);
+  --theme-toggle-highlight: inset 0 1px 0 rgba(228, 238, 243, 0.16);
 }
 
 /* Light tokens apply on every route once a theme is chosen. Text is at least 4.5:1 on --bg.
@@ -46,6 +55,9 @@ html[data-theme="light"] body {
   --chart-stroke-faint: rgba(18, 34, 42, 0.5);
   --glow: rgba(122, 67, 8, 0.08);
   --shadow: 0 18px 50px rgba(18, 34, 42, 0.12);
+  --theme-toggle-fill: rgba(255, 255, 255, 0.72);
+  --theme-toggle-fill-solid: rgba(255, 255, 255, 0.94);
+  --theme-toggle-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   background: radial-gradient(900px 420px at 8% -10%, var(--glow), transparent 55%), var(--bg);
   color: var(--text);
 }
@@ -57,6 +69,8 @@ html[data-theme="light"] body {
 html,
 body {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -80,6 +94,9 @@ input {
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* The only Privacy link on every page. It stays in this footer. Bottom padding keeps the
@@ -126,9 +143,23 @@ input {
   line-height: 1.55;
 }
 
-.privacy ul {
+.privacy ul,
+.privacy ol {
   margin: 0;
   padding-left: 1.1rem;
+}
+
+.subscribe-url {
+  margin: 18px 0 0;
+}
+
+.subscribe-url code {
+  display: inline-block;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  font-size: 13px;
+  word-break: break-all;
 }
 
 .nav {
@@ -240,7 +271,19 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   font-size: 12px;
 }
 
-.actions a:first-child {
+.actions button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 10px 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.actions a:first-child,
+.actions button:first-child {
   background: var(--accent-fill);
   color: var(--on-accent);
   border-color: var(--accent-edge);
@@ -256,8 +299,9 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
 .theme-toggle {
   position: fixed;
   z-index: 30;
-  top: calc(env(safe-area-inset-top, 0px) + 70px);
-  right: calc(env(safe-area-inset-right, 0px) + 22px);
+  /* Home slot matches main. The placement engine may translate the switch off obstacles. */
+  top: var(--theme-toggle-top);
+  right: var(--theme-toggle-right);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -267,10 +311,13 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   margin: 0;
   padding: 0 14px 0 12px;
   appearance: none;
-  background: var(--bg-2);
+  background: var(--theme-toggle-fill);
   color: var(--text);
   border: 1px solid var(--control-line);
   border-radius: 999px;
+  box-shadow: var(--theme-toggle-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
   cursor: pointer;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
@@ -279,6 +326,12 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   line-height: 1;
   text-transform: uppercase;
   transform: translate3d(0, 0, 0);
+}
+
+@supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+  .theme-toggle {
+    background: var(--theme-toggle-fill-solid);
+  }
 }
 
 .theme-toggle-label {
@@ -312,6 +365,10 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* Do not pad .nav or wrap the six tabs: that taller header is what pushed the
+   placement engine off production's mobile slots. The switch sits 12px below the
+   header, so the tab row scrolls off the top without passing under it. */
 
 @media (max-width: 860px) {
   .theme-toggle {

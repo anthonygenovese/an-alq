@@ -28,7 +28,7 @@ export function FeedScreen({ cards }: { cards: readonly WatchCard[] }) {
           <p className="eyebrow">Feed</p>
           <h1>Watch archive</h1>
         </div>
-        <a className="watch-rss" href="/feed.xml">
+        <a className="watch-rss" href="/feed/subscribe">
           RSS
         </a>
       </header>

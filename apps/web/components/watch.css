@@ -61,7 +61,9 @@ html[data-theme="light"] .watch {
   align-items: end;
   justify-content: space-between;
   gap: 12px;
-  padding-right: 120px;
+  /* Margin, not padding: padding leaves the header box under the switch, and
+     the engine then leaves production's y118 slot for the clear gutter. */
+  margin-right: calc(var(--theme-toggle-gutter) - 22px);
 }
 
 .watch-top h1 {
@@ -182,6 +184,7 @@ html[data-theme="light"] .watch {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-right: calc(var(--theme-toggle-gutter) - 22px);
 }
 
 .watch-chip {
@@ -382,10 +385,6 @@ html[data-theme="light"] .watch {
 }
 
 @media (max-width: 860px) {
-  .watch-top {
-    padding-right: 0;
-  }
-
   .watch-layout {
     grid-template-columns: 1fr;
   }

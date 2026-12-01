@@ -15,7 +15,7 @@
  * confirmed, a company statement, or no official attribution.
  *
  * Snapshot (all times ET):
- * - Little Spy Bot: Thu Nov 26 midday + afternoon, Fri Nov 27 morning + midday + afternoon, Mon Nov 30 morning + midday + afternoon.
+ * - Little Spy Bot: Thu Nov 26 midday + afternoon, Fri Nov 27 morning + midday + afternoon, Mon Nov 30 morning + midday + afternoon, Tue Dec 1 morning.
  * - an-alq (EW Watch): Thu Nov 26 morning, ~6:57 AM (its last drop before the pause; the
  *   unlinked China/Taiwan closing line is left out). Drops resume Mon Nov 30.
  * - Defense Watch: Sat Nov 28 and Sun Nov 29 daily digests.
@@ -1475,7 +1475,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     section: null,
     n: 1,
     title: "Ukraine's EW kit is now a top target.",
-    body: "Ukrainian Air Force spokesman Yuriy Ihnat said on TV today that Russia is going after the EW and radar systems that blind its drones. In plain terms, those systems jam drone control links and satellite navigation, so Ukraine has to keep hiding and moving them.",
+    body: "Ukrainian Air Force spokesman Yuriy Ihnat said on TV on Nov 30 that Russia is going after the EW and radar systems that blind its drones. In plain terms, those systems jam drone control links and satellite navigation, so Ukraine has to keep hiding and moving them.",
     sources: [
       {
         label: "NV",
@@ -1519,7 +1519,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     sources: [
       {
         label: "gpsinterference.com",
-        url: "https://gpsinterference.com/",
+        url: "https://gpsinterference.com/day/2026-11-29",
       },
     ],
     sourceNote: null,
@@ -1595,7 +1595,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     section: null,
     n: 3,
     title: "Czech airports get drone shields, and the details are classified.",
-    body: "Czechia's interior minister signed a contract worth about CZK 160M for anti-drone systems at selected international airports and other strategic sites. The supplier, locations and timeline are all classified, and the government is due to discuss the deal today.",
+    body: "Czechia's interior minister signed a contract worth about CZK 160M for anti-drone systems at selected international airports and other strategic sites. The supplier, locations and timeline are all classified, and the government is due to discuss the deal on Monday, Nov 30.",
     sources: [
       {
         label: "Radio Prague International",
@@ -1675,7 +1675,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     section: null,
     n: 4,
     title: "Local check: quiet skies.",
-    body: "I found no new GPS-interference reports for EWR, JFK or LGA in the last 24 hours. The gpsinterference.com US page doesn't list any NYC-area airport in its latest rankings, dated Nov 28.",
+    body: "No new GPS-interference reports were found for EWR, JFK or LGA for the 24 hours through Nov 30. The gpsinterference.com US page doesn't list any NYC-area airport in its latest rankings, dated Nov 28.",
     sources: [
       {
         label: "gpsinterference.com",
@@ -1716,6 +1716,67 @@ export const WATCH_CARDS: readonly WatchCard[] = [
       },
     ],
     sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "spy-2026-12-01-morning-1",
+    bot: "spy",
+    briefingId: "spy-2026-12-01-morning",
+    briefingTitle: "Little Spy Bot, Tuesday morning: the radar hunters are hunting the jammers",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-12-01T07:04:00-05:00",
+    section: null,
+    n: 1,
+    title: 'Russia says it has started making "Antihornet."',
+    body: "The developer, NPO Kilovatt, says it has begun production of a fixed jammer built to stop Ukraine's Hornet one-way attack drones, and it claims 100% effectiveness in an operational report. That figure comes from the developer and hasn't been checked independently, so treat it as unconfirmed.",
+    sources: [
+      {
+        label: "RIA Novosti (Russian state media)",
+        url: "https://ria.ru/20261201/rossija-2135122617.html",
+      },
+    ],
+    sourceNote: null,
+    flag: "unconfirmed",
+  },
+  {
+    id: "spy-2026-12-01-morning-2",
+    bot: "spy",
+    briefingId: "spy-2026-12-01-morning",
+    briefingTitle: "Little Spy Bot, Tuesday morning: the radar hunters are hunting the jammers",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-12-01T07:04:00-05:00",
+    section: null,
+    n: 2,
+    title: 'A "Mockingbird" decoy that copies signals.',
+    body: "Clarum Electronic Systems, an Estonian company founded by a Ukrainian veteran, says its decoy can record and replay radio, drone-link and radar signals up to 40 GHz, so the enemy chases targets that aren't there. The company says it has been used in combat in Ukraine (unconfirmed), but its own website still lists it as in development.",
+    sources: [
+      {
+        label: "Defence Blog",
+        url: "https://defence-blog.com/ukrainian-veterans-build-mockingbird-to-fake-enemy-radar-signals/",
+      },
+    ],
+    sourceNote: null,
+    flag: "unconfirmed",
+  },
+  {
+    id: "spy-2026-12-01-morning-3",
+    bot: "spy",
+    briefingId: "spy-2026-12-01-morning",
+    briefingTitle: "Little Spy Bot, Tuesday morning: the radar hunters are hunting the jammers",
+    briefingLabel: "Morning Global",
+    publishedAt: "2026-12-01T07:04:00-05:00",
+    section: null,
+    n: 3,
+    title: "The Gulf leads the GPS-spoofing chart.",
+    body: "Aircraft ADS-B data as of Dec 1, 2026, 11:00 UTC show the Persian Gulf and Strait of Hormuz with 212 spoofed aircraft over the 7 days through Dec 1. The Gulf of Finland, Black Sea, Caucasus, Baltic and the Levant all rate High for the 24 hours through Dec 1. Who's behind it isn't attributed in that data.",
+    sources: [
+      {
+        label: "GNSS RFI Monitor",
+        url: "https://rfi.navwar.nl/gps-jamming",
+      },
+    ],
+    sourceNote:
+      "Live dashboard, updated hourly; figures as reported in the Dec 1 morning briefing.",
     flag: null,
   },
 ];

@@ -12,7 +12,8 @@
  * Input format (docs/watch-data-refresh.md has the full spec):
  *   { "version": 1, "drops": [ { "bot", "briefingId", "briefingTitle", "briefingLabel",
  *     "publishedAt", "items": [ { "id"?, "section"?, "n"?, "title"?, "body",
- *     "sources": [ { "label", "url" } ], "sourceNote"?, "flag"? } ] } ] }
+ *     "sources": [ { "label", "url" } ], "sourceNote"?, "flag"?,
+ *     "kind"?, "verdict"?, "notes"?, "aiWritten"? } ] } ] }
  *
  * Rules it enforces before writing anything:
  *   - Lumber lock: lib/watch/bots.ts must still have lumber locked (the flag is not data and is
@@ -53,6 +54,10 @@ export type DropItem = {
   sources: { label: string; url: string }[];
   sourceNote?: string | null;
   flag?: WatchCard["flag"];
+  kind?: WatchCard["kind"];
+  verdict?: WatchCard["verdict"];
+  notes?: readonly string[];
+  aiWritten?: boolean;
   /** Optional region tag from the exporter, e.g. "Canada". Used by --lumber-scope only. */
   region?: string;
 };
@@ -84,6 +89,18 @@ export function personalityPattern(testSource: string): RegExp {
   return new RegExp(`(?<![A-Za-z0-9])(?:${words.map(esc).join("|")})(?![A-Za-z0-9])`, "i");
 }
 
+/** Copy optional review-card fields only when they are set, so omitted fields stay omitted. */
+function reviewFields(
+  value: Pick<WatchCard, "kind" | "verdict" | "notes" | "aiWritten">,
+): Pick<WatchCard, "kind" | "verdict" | "notes" | "aiWritten"> {
+  const out: Pick<WatchCard, "kind" | "verdict" | "notes" | "aiWritten"> = {};
+  if (value.kind !== undefined) out.kind = value.kind;
+  if (value.verdict !== undefined) out.verdict = value.verdict;
+  if (value.notes !== undefined) out.notes = [...value.notes];
+  if (value.aiWritten !== undefined) out.aiWritten = value.aiWritten;
+  return out;
+}
+
 /** Current data.ts cards as a drops file (round-trips through dropsToCards). */
 export function cardsToDrops(cards: readonly WatchCard[]): DropsFile {
   const drops = new Map<string, Drop>();
@@ -105,6 +122,7 @@ export function cardsToDrops(cards: readonly WatchCard[]): DropsFile {
       sources: c.sources.map((s) => ({ label: s.label, url: s.url })),
       sourceNote: c.sourceNote,
       flag: c.flag,
+      ...reviewFields(c),
     });
     drops.set(c.briefingId, drop);
   }
@@ -128,6 +146,7 @@ export function dropsToCards(file: DropsFile): WatchCard[] {
       sources: item.sources.map((s) => ({ label: s.label, url: s.url })),
       sourceNote: item.sourceNote ?? null,
       flag: item.flag ?? null,
+      ...reviewFields(item),
     })),
   );
 }
@@ -166,6 +185,14 @@ export function checkDrops(
     for (const s of card.sources)
       if (!/^https:\/\/[^\s]+$/.test(s.url)) problems.push(`${card.id}: bad source URL ${s.url}`);
     if (!FLAGS.has(card.flag)) problems.push(`${card.id}: bad flag ${String(card.flag)}`);
+    if (card.kind !== undefined && card.kind !== "briefing" && card.kind !== "red-team-review")
+      problems.push(`${card.id}: bad kind ${String(card.kind)}`);
+    if (card.verdict !== undefined && card.verdict !== "pass" && card.verdict !== "block")
+      problems.push(`${card.id}: bad verdict ${String(card.verdict)}`);
+    if (card.notes !== undefined && !card.notes.every((note) => typeof note === "string"))
+      problems.push(`${card.id}: notes must be strings`);
+    if (card.aiWritten !== undefined && typeof card.aiWritten !== "boolean")
+      problems.push(`${card.id}: aiWritten must be a boolean`);
     if (opts.personalities.test(JSON.stringify(card)))
       problems.push(`${card.id}: names a blocked personality account`);
   }
@@ -234,6 +261,16 @@ const q = (v: string) => JSON.stringify(v);
 const nul = (v: string | number | null) =>
   v === null ? "null" : typeof v === "number" ? String(v) : q(v);
 
+function renderReviewFields(card: WatchCard): string {
+  const lines: string[] = [];
+  if (card.kind !== undefined) lines.push(`    kind: ${q(card.kind)},`);
+  if (card.aiWritten !== undefined) lines.push(`    aiWritten: ${String(card.aiWritten)},`);
+  if (card.verdict !== undefined) lines.push(`    verdict: ${q(card.verdict)},`);
+  if (card.notes !== undefined)
+    lines.push(`    notes: [${card.notes.map((note) => `\n      ${q(note)},`).join("")}\n    ],`);
+  return lines.length ? `\n${lines.join("\n")}` : "";
+}
+
 /** TypeScript for the array body; prettier formats it afterwards. */
 export function renderCards(cards: readonly WatchCard[]): string {
   return cards
@@ -251,7 +288,7 @@ export function renderCards(cards: readonly WatchCard[]): string {
     body: ${q(c.body)},
     sources: [${c.sources.map((s) => `\n      {\n        label: ${q(s.label)},\n        url: ${q(s.url)},\n      },`).join("")}\n    ],
     sourceNote: ${nul(c.sourceNote)},
-    flag: ${nul(c.flag)},
+    flag: ${nul(c.flag)},${renderReviewFields(c)}
   },`,
     )
     .join("\n");

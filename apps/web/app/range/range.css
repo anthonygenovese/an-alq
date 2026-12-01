@@ -1,0 +1,254 @@
+/* SPDX-License-Identifier: MIT */
+/* /range only. Kept out of globals.css so it cannot collide with the shared toggle gutters and
+   glass styling there. Everything below the loading block is scoped to .range-route (the
+   wrapper in components/range-screen.tsx) and to phone widths. */
+
+/* ---- Loading fallback ------------------------------------------------------------------- */
+
+.range-fallback p {
+  margin: 0;
+}
+
+/* Hidden but laid out from the first paint, so revealing it cannot shift anything (CLS 0).
+   A CSS delay, not a JS timer: it still shows when the page's scripts never run. */
+.range-slow {
+  max-width: 34rem;
+  margin-top: 16px !important;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-transform: none;
+  visibility: hidden;
+  animation: range-slow-reveal 0s linear 8s forwards;
+}
+
+.range-slow a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes range-slow-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+.range-noscript {
+  min-height: calc(100svh - 57px);
+}
+
+.range-error .actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 860px) {
+  /* The loading copy stays out of the sun switch's column (the switch reads text as an
+     obstacle), so its slot is the same before and after the trainer arrives. */
+  .range-fallback,
+  .range-noscript {
+    padding-right: var(--theme-toggle-gutter);
+  }
+}
+
+/* ---- Phone layout: waterfall, timer and answers in one screen --------------------------- */
+
+@media (max-width: 860px) {
+  .range-route .app {
+    grid-template-rows: auto auto auto;
+    align-content: start;
+  }
+
+  /* The switch treats every <header> as an obstacle. A right margin (not padding) shrinks the
+     header's box so the switch's slot beside it stays clear and the switch keeps its spot. */
+  .range-route .top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    margin-right: var(--theme-toggle-gutter);
+    padding: 6px 0 6px 22px;
+  }
+
+  .range-route .top .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .range-route .top h1 {
+    margin: 0;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .range-route .lit-count {
+    font-size: 11px;
+  }
+
+  /* The training disclaimer stays on the page, right after the trainer. */
+  .range-route .app > .banner {
+    order: 3;
+    margin: 0 22px 18px;
+  }
+
+  .range-route .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 22px 18px;
+  }
+
+  /* The waterfall column's pieces join the stage's flow so the long caption can sit with the
+     fine print under the trainer instead of between the waterfall and the timer. */
+  .range-route .scope-column {
+    display: contents;
+  }
+
+  .range-route .scope-title p,
+  .range-route .caption {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .range-route .scope-title {
+    margin-bottom: -4px;
+  }
+
+  .range-route .caption {
+    order: 4;
+    margin: 0 4px;
+  }
+
+  /* Waterfall height is what is left of the small viewport (svh, browser bars showing) after
+     the header, timer and shortlist, minus the notch and home-indicator insets. */
+  .range-route .scope {
+    min-height: 0;
+    height: clamp(
+      168px,
+      calc(100svh - 584px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+      360px
+    );
+  }
+
+  .range-route .scope-plot {
+    min-height: 0;
+  }
+
+  .range-route .side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Lift the timer out of the HUD panel so it can sit right under the waterfall. */
+  .range-route .hud {
+    display: contents;
+  }
+
+  .range-route .timer {
+    order: 1;
+    grid-template-columns: 40px 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .range-route .timer svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .range-route .timer > div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .range-route .timer span,
+  .range-route .timer .clock-kicker {
+    display: inline;
+  }
+
+  .range-route .classify {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: visible;
+    padding: 10px 12px;
+  }
+
+  .range-route .classify-head {
+    order: 1;
+  }
+
+  .range-route .classify-head p {
+    margin: 0;
+  }
+
+  .range-route .cards {
+    order: 2;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .range-route .feedback {
+    order: 3;
+  }
+
+  .range-route .search {
+    order: 4;
+  }
+
+  .range-route .cards {
+    gap: 5px;
+  }
+
+  .range-route .card {
+    min-height: 44px;
+    padding: 5px 8px;
+  }
+
+  .range-route .card-copy strong {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .range-route .card-copy em,
+  .range-route .card-copy small {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* The rest of the HUD follows the shortlist, each in its own panel. */
+  .range-route .strip,
+  .range-route .readout,
+  .range-route .controls {
+    order: 3;
+    margin: 0;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .range-route .legend {
+    order: 3;
+    margin: 0 4px;
+  }
+}

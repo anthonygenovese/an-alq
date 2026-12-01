@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: MIT */
+/* Safe areas for notched iPhones. The layout sets viewport-fit=cover, so the page runs under
+   the notch and home indicator unless it pads itself. All insets are 0 on devices without
+   them (and in portrait Safari for left/right), so production's portrait layout and the sun
+   switch's slots do not move. Kept out of globals.css on purpose; loaded right after it.
+
+   The sun switch already offsets itself by the top and right insets
+   (--theme-toggle-top / --theme-toggle-right) and the footer by the bottom inset. This adds
+   the left/right insets to the page shell (landscape notch) and the top inset (standalone and
+   full-screen in-app browsers). The switch is not touched here: its size, glass and movement
+   stay as they are, and the placement engine already keeps it inside all four insets. */
+
+.shell {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}

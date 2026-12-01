@@ -8,6 +8,7 @@ import { SiteNav } from "../components/site-nav";
 import { ThemeToggle } from "../components/theme-toggle";
 import { themeBootScript } from "../theme";
 import "./globals.css";
+import "./safe-area.css";
 
 export const metadata: Metadata = {
   title: {

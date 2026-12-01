@@ -55,8 +55,14 @@ test("the toggle keeps main's home slot, a shared gutter, and the glass fill", (
   assert.doesNotMatch(css, /\.nav\s*\{[^}]*padding-right:\s*var\(--theme-toggle-gutter\)/);
   assert.doesNotMatch(css, /\.nav-links\s*\{[^}]*flex-wrap:\s*wrap/);
   assert.doesNotMatch(css, /\.nav-links\s*\{[^}]*padding-right:\s*var\(--theme-toggle-gutter\)/);
-  assert.match(watch, /\.watch-top\s*\{[^}]*padding-right:\s*var\(--theme-toggle-gutter\)/);
-  assert.match(watch, /\.watch-chips\s*\{[^}]*padding-right:\s*var\(--theme-toggle-gutter\)/);
+  assert.match(
+    watch,
+    /\.watch-top\s*\{[^}]*margin-right:\s*calc\(var\(--theme-toggle-gutter\) - 22px\)/,
+  );
+  assert.match(
+    watch,
+    /\.watch-chips\s*\{[^}]*margin-right:\s*calc\(var\(--theme-toggle-gutter\) - 22px\)/,
+  );
   assert.doesNotMatch(watch, /\.watch-top\s*\{[^}]*padding-right:\s*0/);
   assert.match(tune, /\.tune-top\s*\{[^}]*padding-right:\s*var\(--theme-toggle-gutter\)/);
   assert.match(

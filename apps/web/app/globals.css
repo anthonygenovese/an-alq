@@ -20,10 +20,10 @@
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  /* Fixed sun switch footprint. Control rows keep this gutter on the right so they stay
-     clear of the toggle when they scroll through the top of the viewport. */
-  --theme-toggle-top: calc(env(safe-area-inset-top, 0px) + 7px);
-  --theme-toggle-right: calc(env(safe-area-inset-right, 0px) + 14px);
+  /* Default home slot matches main: below the header, then the placement engine may shift it.
+     Control rows keep this gutter on the right so they stay clear when they scroll. */
+  --theme-toggle-top: calc(env(safe-area-inset-top, 0px) + 70px);
+  --theme-toggle-right: calc(env(safe-area-inset-right, 0px) + 22px);
   --theme-toggle-gutter: calc(env(safe-area-inset-right, 0px) + 128px);
   /* Frosted glass fill. The icon and label stay fully opaque. */
   --theme-toggle-fill: rgba(16, 22, 28, 0.62);
@@ -299,8 +299,7 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
 .theme-toggle {
   position: fixed;
   z-index: 30;
-  /* Fixed at the right end of the header row on every page and every screen size. Pure CSS:
-     no script measures or moves it, so it never jumps while the page scrolls or resizes. */
+  /* Home slot matches main. The placement engine may translate the switch off obstacles. */
   top: var(--theme-toggle-top);
   right: var(--theme-toggle-right);
   display: inline-flex;
@@ -326,7 +325,7 @@ html[data-theme="light"] .nav-links a[aria-current="page"] {
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
-  transition: none;
+  transform: translate3d(0, 0, 0);
 }
 
 @supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
@@ -368,9 +367,15 @@ html[data-theme="light"] .lander-section p a:focus-visible {
 }
 
 /* Keep the header, wrapping nav tabs, and other control rows out from under the
-   pinned toggle on every screen size, including after they scroll. */
+   switch on every screen size, including after they scroll. */
 .nav {
   padding-right: var(--theme-toggle-gutter);
+}
+
+@media (max-width: 860px) {
+  .theme-toggle {
+    top: calc(env(safe-area-inset-top, 0px) + 118px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

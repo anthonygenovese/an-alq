@@ -317,6 +317,22 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   .theme-toggle {
     top: calc(env(safe-area-inset-top, 0px) + 118px);
   }
+
+  /* Trainer pages (RANGE, MAP): the switch's slot (118px down, 22px in, up to 91px wide) sits
+     beside the page title. Reserve that strip so a long title wraps instead of running under it.
+     The sim's header.top is an obstacle, so the switch falls back to this slot on phones. */
+  .shell-main .app > .top {
+    padding-right: calc(env(safe-area-inset-right, 0px) + 124px);
+  }
+}
+
+/* Narrow phones (360-420px): the six nav tabs fill the row but never push the page wider than
+   the screen (at 12px padding they needed 390px, which put the switch partly off-screen at 360). */
+@media (max-width: 420px) {
+  .nav-links a {
+    min-width: 0;
+    padding-inline: 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

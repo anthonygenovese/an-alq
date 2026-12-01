@@ -54,7 +54,7 @@ test("RSS 2.0: one item per card, escaped, flagged, with pubDate and guid", () =
   assert.ok(xml.includes("[UNCONFIRMED]"));
   assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml), "unescaped ampersand");
   assert.ok(xml.trimEnd().endsWith("</rss>"));
-  assert.equal(escapeXml(`a & <b> "c" 'd'`), "a &amp; &lt;b&gt; "c" 'd'");
+  assert.equal(escapeXml(`a & <b> "c" 'd'`), "a &amp; &lt;b&gt; &quot;c&quot; &apos;d&apos;");
 });
 
 test("the PR #75 Red Team review card is distinct and lists the four non-blocking notes", () => {

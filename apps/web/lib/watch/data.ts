@@ -23,6 +23,8 @@
  * - Lumber Watch: Fri Nov 27, Sat Nov 28, Sun Nov 29.
  * - Starlink Safety Watch: Thu Nov 26 and Fri Nov 27 morning briefings.
  * - Morning Briefing (Morning Breakdown bot): Sat Nov 28 and Sun Nov 29.
+ * - AN-ALQ Red Team: Tue Dec 1 review of PR #75 (Nov 30 Little Spy Bot drops).
+ *   Passed with no source or safety blocks; four non-blocking notes.
  */
 import type { WatchCard } from "./bots";
 
@@ -1678,6 +1680,39 @@ export const WATCH_CARDS: readonly WatchCard[] = [
       {
         label: "gpsinterference.com",
         url: "https://gpsinterference.com/region/united-states",
+      },
+    ],
+    sourceNote: null,
+    flag: null,
+  },
+  {
+    id: "redteam-2026-12-01-pr75",
+    bot: "redteam",
+    kind: "red-team-review",
+    aiWritten: true,
+    verdict: "pass",
+    briefingId: "redteam-2026-12-01-pr75",
+    briefingTitle: "AN-ALQ Red Team review of pull request 75",
+    briefingLabel: "Source & safety review",
+    publishedAt: "2026-12-01T06:52:00-05:00",
+    section: "AN-ALQ Red Team review",
+    n: null,
+    title: "PR #75 passed with no source or safety blocks",
+    body: "AN-ALQ Red Team reviewed pull request 75 at commit e02424d, which adds the Nov 30, 2026 Little Spy Bot drops to RELAY and Feed. The review passed with no source or safety blocks. The four notes below are non-blocking.",
+    notes: [
+      "GPS interference card links to a daily-changing homepage",
+      'Relative dates like "today"',
+      "One card in first person",
+      "Missing AI-written label",
+    ],
+    sources: [
+      {
+        label: "PR #75",
+        url: "https://github.com/anthonygenovese/an-alq/pull/75",
+      },
+      {
+        label: "e02424d",
+        url: "https://github.com/anthonygenovese/an-alq/commit/e02424d8edfff82136c32ffc6aef801bc5586b8c",
       },
     ],
     sourceNote: null,

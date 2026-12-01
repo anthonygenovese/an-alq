@@ -53,9 +53,14 @@ export function buildRss(
   const items = cards
     .map((card) => {
       const sources = card.sources.map((s) => `${s.label}: ${s.url}`).join("\n");
+      const notes = card.notes?.length
+        ? `Non-blocking notes:\n${card.notes.map((note, i) => `${i + 1}. ${note}`).join("\n")}`
+        : "";
       const description = [
         civicLines(card),
         card.title && card.n === null ? `${card.title}: ${card.body}` : card.body,
+        notes,
+        card.aiWritten ? "AI-written" : "",
         card.sourceNote ? `Source note: ${card.sourceNote}` : "",
         sources ? `Sources:\n${sources}` : "",
       ]

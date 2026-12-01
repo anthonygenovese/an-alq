@@ -8,6 +8,7 @@
   --bot-starlink: #b49cf0;
   --bot-morning: #f08fa8;
   --bot-civic: #8fd47a;
+  --bot-redteam: #e08a7a;
   --flag: #ffb35c;
   display: grid;
   gap: 16px;
@@ -23,6 +24,7 @@ html[data-theme="light"] .watch {
   --bot-starlink: #5b3fb0;
   --bot-morning: #9b2c4e;
   --bot-civic: #2f6b1f;
+  --bot-redteam: #9a3228;
   --flag: #9a3d00;
 }
 
@@ -49,6 +51,9 @@ html[data-theme="light"] .watch {
 }
 .watch .bot-civic {
   --bot: var(--bot-civic);
+}
+.watch .bot-redteam {
+  --bot: var(--bot-redteam);
 }
 
 .watch-top {
@@ -399,6 +404,81 @@ html[data-theme="light"] .watch {
   .watch-card {
     transition: none;
   }
+}
+
+/* Red Team review cards: distinct from news briefings. */
+.watch-card.is-review {
+  border: 1px solid var(--bot);
+  border-left-width: 5px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bot) 12%, var(--chart-panel)) 0%,
+    var(--chart-panel) 42%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bot) 28%, transparent);
+}
+
+.watch-review-banner,
+.watch-review-verdict,
+.watch-ai-label {
+  justify-self: start;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.watch-review-banner {
+  color: var(--bot);
+}
+
+.watch-review-verdict {
+  padding: 3px 8px;
+  border: 1px solid var(--bot);
+  background: color-mix(in srgb, var(--bot) 14%, transparent);
+  color: var(--bot);
+}
+
+.watch-review-verdict.is-block {
+  border-color: var(--flag);
+  background: color-mix(in srgb, var(--flag) 14%, transparent);
+  color: var(--flag);
+}
+
+.watch-ai-label {
+  padding: 2px 7px;
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+
+.watch-review-notes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 10px 8px;
+  border: 1px dashed color-mix(in srgb, var(--bot) 45%, var(--line));
+  background: color-mix(in srgb, var(--bot) 6%, transparent);
+}
+
+.watch-review-notes-label {
+  margin: 0;
+  color: var(--bot);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.watch-review-notes ol {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.watch-review-notes li {
+  overflow-wrap: anywhere;
 }
 
 /* Event calendar: fixed 6-week grid so switching months never changes the panel height. */

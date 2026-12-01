@@ -56,3 +56,32 @@ test("RSS 2.0: one item per card, escaped, flagged, with pubDate and guid", () =
   assert.ok(xml.trimEnd().endsWith("</rss>"));
   assert.equal(escapeXml(`a & <b> "c" 'd'`), "a &amp; &lt;b&gt; &quot;c&quot; &apos;d&apos;");
 });
+
+test("the PR #75 Red Team review card is distinct and lists the four non-blocking notes", () => {
+  const card = WATCH_CARDS.find((item) => item.id === "redteam-2026-12-01-pr75");
+  assert.ok(card);
+  assert.equal(card.bot, "redteam");
+  assert.equal(card.kind, "red-team-review");
+  assert.equal(card.aiWritten, true);
+  assert.equal(card.verdict, "pass");
+  assert.equal(card.publishedAt, "2026-12-01T06:52:00-05:00");
+  assert.equal(card.flag, null);
+  assert.match(card.title ?? "", /PR #75 passed with no source or safety blocks/);
+  assert.deepEqual(card.notes, [
+    "GPS interference card links to a daily-changing homepage",
+    'Relative dates like "today"',
+    "One card in first person",
+    "Missing AI-written label",
+  ]);
+  assert.match(card.body, /e02424d/);
+  assert.equal(card.sources[0]?.url, "https://github.com/anthonygenovese/an-alq/pull/75");
+  assert.equal(
+    card.sources[1]?.url,
+    "https://github.com/anthonygenovese/an-alq/commit/e02424d8edfff82136c32ffc6aef801bc5586b8c",
+  );
+  assert.doesNotMatch(card.body, /\bI\b|\btoday\b|\byesterday\b/i);
+  const xml = buildRss(sortedCards(), WATCH_BOTS);
+  assert.match(xml, /AN-ALQ Red Team/);
+  assert.match(xml, /Non-blocking notes/);
+  assert.match(xml, /AI-written/);
+});

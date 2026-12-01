@@ -24,6 +24,13 @@ export function stampET(iso: string): string {
   return `${STAMP.format(new Date(iso))} ET`;
 }
 
+/** Verdict copy for a Red Team review card. Missing verdicts show no text. */
+export function reviewVerdictText(verdict: WatchCard["verdict"]): string | null {
+  if (verdict === "pass") return "Passed with no source or safety blocks";
+  if (verdict === "block") return "Blocked: a source or safety issue was found";
+  return null;
+}
+
 /**
  * One watch-bot card. RELAY passes a decay state (opacity + ring); FEED passes one for the
  * ring only. Opacity is the only style that changes over time, so aging never reflows.
@@ -42,10 +49,12 @@ export function WatchCardView({
 }) {
   const bot = watchBot(card.bot);
   const opacity = fade && decay ? decay.opacity : 1;
+  const isReview = card.kind === "red-team-review";
+  const verdictText = isReview ? reviewVerdictText(card.verdict) : null;
   return (
     <article
       id={card.id}
-      className={`watch-card bot-${card.bot}${card.flag ? " is-flagged" : ""}${
+      className={`watch-card bot-${card.bot}${isReview ? " is-review" : ""}${card.flag ? " is-flagged" : ""}${
         card.civic?.optIn === "out" ? " is-opted-out" : ""
       }${card.restricted ? " is-restricted" : ""}${card.alsoBy ? " is-collapsed" : ""}`}
       data-opt-in={card.civic?.optIn}
@@ -71,6 +80,16 @@ export function WatchCardView({
           label={decay ? `${Math.round((decay.remaining ?? 0) * 100)}% of window left` : undefined}
         />
       </header>
+      {isReview ? <p className="watch-review-banner">AN-ALQ Red Team review</p> : null}
+      {verdictText ? (
+        <p
+          className={`watch-review-verdict${card.verdict === "block" ? " is-block" : ""}`}
+          role="status"
+        >
+          {verdictText}
+        </p>
+      ) : null}
+      {card.aiWritten ? <p className="watch-ai-label">AI-written</p> : null}
       {card.flag ? <p className={`watch-flag flag-${card.flag}`}>{FLAG_LABEL[card.flag]}</p> : null}
       {card.restricted ? (
         <p className="watch-tags">
@@ -115,6 +134,16 @@ export function WatchCardView({
         </h3>
       ) : null}
       <p className="watch-card-body">{card.body}</p>
+      {card.notes && card.notes.length > 0 ? (
+        <div className="watch-review-notes">
+          <p className="watch-review-notes-label">Non-blocking notes</p>
+          <ol>
+            {card.notes.map((note, index) => (
+              <li key={`${card.id}-note-${index}`}>{note}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       {badges && badges.length > 0 ? (
         <div className="watch-badges">
           {badges.map((badge) => (

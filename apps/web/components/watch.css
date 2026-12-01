@@ -56,7 +56,7 @@ html[data-theme="light"] .watch {
   align-items: end;
   justify-content: space-between;
   gap: 12px;
-  padding-right: 120px;
+  padding-right: var(--theme-toggle-gutter);
 }
 
 .watch-top h1 {
@@ -177,6 +177,7 @@ html[data-theme="light"] .watch {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  padding-right: var(--theme-toggle-gutter);
 }
 
 .watch-chip {
@@ -377,10 +378,6 @@ html[data-theme="light"] .watch {
 }
 
 @media (max-width: 860px) {
-  .watch-top {
-    padding-right: 0;
-  }
-
   .watch-layout {
     grid-template-columns: 1fr;
   }

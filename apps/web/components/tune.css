@@ -16,7 +16,7 @@ html[data-theme="light"] .tune {
   align-items: end;
   justify-content: space-between;
   gap: 12px;
-  padding-right: 120px;
+  padding-right: var(--theme-toggle-gutter);
 }
 
 .tune-top h1 {
@@ -317,7 +317,7 @@ html[data-theme="light"] .tune {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    padding-right: 112px;
+    padding-right: var(--theme-toggle-gutter);
   }
 }
 

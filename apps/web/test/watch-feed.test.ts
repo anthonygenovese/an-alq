@@ -63,6 +63,8 @@ test("the PR #75 Red Team review card is distinct and lists the four non-blockin
   assert.equal(card.bot, "redteam");
   assert.equal(card.kind, "red-team-review");
   assert.equal(card.aiWritten, true);
+  assert.equal(card.verdict, "pass");
+  assert.equal(card.publishedAt, "2026-12-01T06:53:00-05:00");
   assert.equal(card.flag, null);
   assert.match(card.title ?? "", /PR #75 passed with no source or safety blocks/);
   assert.deepEqual(card.notes, [
@@ -71,7 +73,12 @@ test("the PR #75 Red Team review card is distinct and lists the four non-blockin
     "One card in first person",
     "Missing AI-written label",
   ]);
+  assert.match(card.body, /e02424d/);
   assert.equal(card.sources[0]?.url, "https://github.com/anthonygenovese/an-alq/pull/75");
+  assert.equal(
+    card.sources[1]?.url,
+    "https://github.com/anthonygenovese/an-alq/commit/e02424d8edfff82136c32ffc6aef801bc5586b8c",
+  );
   assert.doesNotMatch(card.body, /\bI\b|\btoday\b|\byesterday\b/i);
   const xml = buildRss(sortedCards(), WATCH_BOTS);
   assert.match(xml, /AN-ALQ Red Team/);

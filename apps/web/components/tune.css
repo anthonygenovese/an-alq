@@ -31,6 +31,9 @@ html[data-theme="light"] .tune {
   justify-items: center;
   gap: 10px;
   padding: 22px 16px 18px;
+  /* Margin, not padding: the bordered panel must end left of the fixed switch
+     when it scrolls, and padding would leave the box under the toggle. */
+  margin-right: calc(var(--theme-toggle-gutter) - 22px);
   border: 1px solid var(--line);
   background: var(--chart-panel);
 }

@@ -366,11 +366,9 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   outline-offset: 3px;
 }
 
-/* Keep the header, wrapping nav tabs, and other control rows out from under the
-   switch on every screen size, including after they scroll. */
-.nav {
-  padding-right: var(--theme-toggle-gutter);
-}
+/* Do not pad .nav or wrap the six tabs: that taller header is what pushed the
+   placement engine off production's mobile slots. The switch sits 12px below the
+   header, so the tab row scrolls off the top without passing under it. */
 
 @media (max-width: 860px) {
   .theme-toggle {
@@ -751,19 +749,15 @@ html[data-theme="light"] .lander-section p a:focus-visible {
   .relay-layout,
   .facts {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 
   .nav-links {
     width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    flex-wrap: wrap;
   }
 
   .nav-links a {
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 1;
     text-align: center;
   }
 }

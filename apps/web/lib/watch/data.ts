@@ -1694,7 +1694,7 @@ export const WATCH_CARDS: readonly WatchCard[] = [
     briefingId: "redteam-2026-12-01-pr75",
     briefingTitle: "AN-ALQ Red Team review of pull request 75",
     briefingLabel: "Source & safety review",
-    publishedAt: "2026-12-01T06:53:00-05:00",
+    publishedAt: "2026-12-01T06:52:00-05:00",
     section: "AN-ALQ Red Team review",
     n: null,
     title: "PR #75 passed with no source or safety blocks",

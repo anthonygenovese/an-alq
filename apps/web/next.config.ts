@@ -47,6 +47,13 @@ const nextConfig: NextConfig = {
   // VERCEL_ENV ("production" | "preview" | "development") inlined at build time, so the client
   // can tell a production deployment from a preview. Read-only; no Vercel env is changed.
   env: { NEXT_PUBLIC_DEPLOY_ENV: process.env.VERCEL_ENV ?? "" },
+  // Map NodeNext-style `.js` imports from workspace TypeScript packages
+  // (e.g. constants.ts imported as ./constants.js) so the webpack dev
+  // server can resolve them. Next 16's default Turbopack bundler does not.
+  webpack(config) {
+    config.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };
+    return config;
+  },
   transpilePackages: ["@an-alq/sim", "@an-alq/relay", "@an-alq/emitters"],
   turbopack: {
     root: path.resolve(here, "../.."),

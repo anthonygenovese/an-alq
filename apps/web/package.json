@@ -9,7 +9,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port 3000",
     "build": "pnpm guard:lumber source && pnpm --filter @an-alq/emitters --filter @an-alq/relay --filter @an-alq/sim build && next build && pnpm guard:lumber output",
     "guard:lumber": "node --experimental-strip-types scripts/lumber-guard.ts",
     "start": "next start --hostname 127.0.0.1 --port 3000",

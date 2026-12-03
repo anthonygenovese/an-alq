@@ -44,9 +44,14 @@ export function RangeTrainer({
           <p className="eyebrow">T1</p>
           <h1>Spectral classify</h1>
         </div>
-        <p className="lit-count">
-          {snapshot.litCount} lit {snapshot.litCount === 1 ? "node" : "nodes"}
-        </p>
+        <div className="top-actions">
+          <a className="text-link" href="/range/elk">
+            Elk series
+          </a>
+          <p className="lit-count">
+            {snapshot.litCount} lit {snapshot.litCount === 1 ? "node" : "nodes"}
+          </p>
+        </div>
       </header>
       <div className="banner" role="note">
         {TRAINING_DISCLAIMER}

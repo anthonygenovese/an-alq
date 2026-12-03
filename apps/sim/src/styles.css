@@ -1114,3 +1114,224 @@ html[data-theme="light"] .dossier .enter {
 html[data-theme="light"] .card:hover:not(:disabled) {
   border-color: #0f6e62;
 }
+
+.text-link {
+  color: var(--amber);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.elk-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 22px 0;
+  list-style: none;
+}
+
+.elk-step {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.elk-step.is-current {
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: rgba(240, 180, 90, 0.12);
+}
+
+.elk-step.is-done {
+  color: var(--green);
+}
+
+.elk-step:disabled {
+  cursor: default;
+}
+
+.elk-axis {
+  position: relative;
+  height: 22px;
+}
+
+.elk-axis span {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.bearing {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bearing-track {
+  position: relative;
+  height: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bearing-track i {
+  position: absolute;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  transform: translateX(-50%);
+}
+
+.bearing-track i.is-elk {
+  background: var(--cyan);
+}
+
+.bearing-track i.is-other {
+  background: var(--amber);
+}
+
+.bearing-track em {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.elk-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.pane {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(5, 7, 11, 0.4);
+}
+
+.pane figcaption {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pane svg {
+  width: 100%;
+  height: 64px;
+  display: block;
+}
+
+.pane-true {
+  stroke: var(--cyan);
+  fill: var(--cyan);
+  stroke-width: 2;
+}
+
+line.pane-true,
+path.pane-true {
+  fill: none;
+}
+
+.pane-false {
+  stroke: var(--red);
+  fill: var(--red);
+  stroke-width: 2;
+}
+
+line.pane-false {
+  fill: none;
+}
+
+.pane-ghost {
+  fill: var(--amber);
+  stroke: none;
+}
+
+.elk-app .stage {
+  display: block;
+}
+
+.elk-app .side {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  margin-top: 12px;
+}
+
+.elk-app .classify {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: visible;
+  min-height: auto;
+}
+
+.elk-app .cards {
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+}
+
+.elk-app .card {
+  min-height: 44px;
+  align-items: center;
+}
+
+.elk-app .feedback {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.elk-app .scope {
+  min-height: 280px;
+}
+
+.elk-app .scope-column {
+  grid-template-rows: auto minmax(240px, 420px) auto;
+}
+
+.elk-card {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.elk-prompt {
+  margin: 0;
+  font-size: 14px;
+}
+
+.elk-log {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.elk-log ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.def-row {
+  margin-top: 8px;
+}

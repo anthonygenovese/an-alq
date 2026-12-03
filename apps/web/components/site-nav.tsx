@@ -7,6 +7,7 @@ import "./node-signal.css";
 
 const LINKS = [
   { href: "/range", label: "Range" },
+  { href: "/range/elk", label: "Elk" },
   { href: "/map", label: "Map" },
   { href: "/tiers", label: "Tiers" },
   { href: "/relay", label: "Relay" },

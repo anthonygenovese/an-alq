@@ -16,6 +16,11 @@
       "development": "./src/range.tsx",
       "default": "./dist/range.js"
     },
+    "./elk": {
+      "types": "./src/elk.tsx",
+      "development": "./src/elk.tsx",
+      "default": "./dist/elk.js"
+    },
     "./map": {
       "types": "./src/map.tsx",
       "development": "./src/map.tsx",

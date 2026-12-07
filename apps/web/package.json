@@ -22,13 +22,13 @@
     "@an-alq/sim": "workspace:*",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@vercel/analytics": "1.6.1",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
   }

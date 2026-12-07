@@ -230,12 +230,18 @@ test("canada scope keeps only the Canadian Lumber thread; other bots and 'all' a
   const canada = dropsToCards(applyLumberScope(f, "canada"));
   const lumber = canada.filter((c) => c.bot === "lumber").map((c) => c.id);
   assert.deepEqual(lumber, [
-    "lumber-2026-11-23-3",
-    "lumber-2026-11-23-4",
-    "lumber-2026-11-28-1",
-    "lumber-2026-11-28-3",
-    "lumber-2026-11-29-2",
-    "lumber-2026-11-29-3",
+    "lumber-2026-12-04-4",
+    "lumber-2026-12-04-5",
+    "lumber-2026-11-30-2",
+    "lumber-2026-11-30-5",
+    "lumber-2026-12-05-3",
+    "lumber-2026-12-05-4",
+    "lumber-2026-12-03-evening-4",
+    "lumber-2026-12-01-3",
+    "lumber-2026-12-01-4",
+    "lumber-2026-12-01-7",
+    "lumber-2026-12-02-5",
+    "lumber-2026-12-02-6",
   ]);
   assert.deepEqual(
     canada.filter((c) => c.bot !== "lumber"),

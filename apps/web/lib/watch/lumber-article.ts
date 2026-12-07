@@ -32,9 +32,9 @@ export const LUMBER_LOCK_COPY = {
 
 /** Hand-written headline and deck. Every fact traces to the listed card ids. */
 export const LUMBER_EDITORIAL = {
-  headline: "Canada backs its forest sector with C$6.5 billion as softwood duties hold near 35%",
-  deck: 'Ottawa\'s first federal Forest Sector Strategy arrives with cash deposits still at 24.72% for "all others" plus the 10% Section 232 tariff, and only that tariff is on the table in year-end talks.',
-  from: ["lumber-2026-11-28-1", "lumber-2026-11-29-2", "lumber-2026-11-23-3"],
+  headline: "West Fraser plans a Scottish sawmill as Canadian softwood duties hold near 35%",
+  deck: 'The Dec 2 announcement is its first move into European softwood lumber, a long-term diversification that does not change supply here, while cash deposits remain 24.72% for "all others" plus the 10% Section 232 tariff.',
+  from: ["lumber-2026-12-05-4", "lumber-2026-12-01-4", "lumber-2026-12-03-evening-4"],
 } as const;
 
 export type ArticleNote = { n: number; label: string; url: string };

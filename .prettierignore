@@ -8,3 +8,6 @@ sbom.cdx.json
 .vercel
 .gitleaks.toml
 CHANGELOG.md
+# Machine-written, append-only clearance records and batches: byte-stable, not reformatted.
+clearance/records
+clearance/batches

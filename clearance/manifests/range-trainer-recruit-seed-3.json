@@ -1,0 +1,21 @@
+{
+  "schema_version": "an-alq-clearance-manifest/1",
+  "card_id": "range-trainer-recruit-seed-3",
+  "emitter_data_paths": ["apps/sim/scenarios/recruit-seed-3.json"],
+  "waveform_paths": [
+    "apps/sim/src/engine/generator.ts",
+    "apps/sim/src/engine/prng.ts",
+    "apps/sim/src/engine/scenario.ts",
+    "apps/sim/src/engine/signature.ts",
+    "apps/sim/src/engine/types.ts",
+    "apps/sim/src/node/scenario-file.ts",
+    "packages/emitters/src/constants.ts",
+    "packages/emitters/src/glossary.ts",
+    "packages/emitters/src/index.ts",
+    "packages/emitters/src/library.ts"
+  ],
+  "metadata": {
+    "title": "Range Trainer recruit round, seed 3",
+    "labels": ["fictional", "illustrative", "not-operational"]
+  }
+}

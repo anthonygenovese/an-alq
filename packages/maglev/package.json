@@ -1,0 +1,33 @@
+{
+  "name": "@an-alq/maglev",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Maglev trust gate: versioned, signed Red Team clearance records and launch-time fingerprint checks. Nothing here transmits or touches a network.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "cli": "node --conditions=development --import tsx src/bin.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.1",
+    "tsx": "^4.20.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

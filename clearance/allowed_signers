@@ -1,0 +1,9 @@
+# Pinned Red Team signer list (OpenSSH allowed_signers format).
+# Only the Red Team PUBLIC key goes here, and only Geno changes this file.
+# With no key listed, every card is grounded: that is the intended default.
+#
+# Line format (one line per key):
+#   red-team namespaces="git,an-alq-clearance" ssh-ed25519 AAAA...publickey...
+#
+# "an-alq-clearance" lets the key sign clearance records and batch headers.
+# "git" lets the same key sign the commits that add them (git always uses the namespace "git").

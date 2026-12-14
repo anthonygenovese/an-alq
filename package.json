@@ -22,6 +22,7 @@
     "dev": "pnpm --filter @an-alq/web dev",
     "dev:mcp": "pnpm --filter @an-alq/mcp dev",
     "dev:sim": "pnpm --filter @an-alq/sim dev",
+    "maglev": "pnpm --filter @an-alq/maglev cli",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

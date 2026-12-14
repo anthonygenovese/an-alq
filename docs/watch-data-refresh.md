@@ -93,10 +93,10 @@ A Lumber item is in the Canadian thread when any one of these holds (`isCanadian
    "softwood duties", "softwood lumber dispute", or a C$ amount.
 
 Everything else is left out: US futures and prices, Europe, Africa, Chile and so on. Whole words
-only, so "BCE" or "Canadarm" do not count. On the Dec 7 refresh (briefings Nov 30 to
-Dec 6) the canada scope kept 12 of 53 Lumber items: the duty rate and the New Brunswick hearing
-(Nov 30 and Dec 1), the Bois-Franc recall, Richmond Plywood's halt of U.S. sales, the St-Michel
-bids, the Interfor audit, and West Fraser's Scottish mill plan.
+only, so "BCE" or "Canadarm" do not count. On the Dec 14 refresh (briefings Dec 6 to
+Dec 9; Lumber Watch was paused Dec 9 to 14) the canada scope kept 7 of 21 Lumber items: B.C. panel
+prices, the Conifex aid, the U.S. Lumber Coalition letter, the G20 trade talks, the New Brunswick
+power case, the paused Crowsnest Pass harvest, and the forestry association's tariff remarks.
 The employer and Geno paragraph skip still applies to the teaser.
 
 ## Monday ~7 AM ET Lumber refresh

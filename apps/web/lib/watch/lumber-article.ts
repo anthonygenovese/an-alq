@@ -32,9 +32,10 @@ export const LUMBER_LOCK_COPY = {
 
 /** Hand-written headline and deck. Every fact traces to the listed card ids. */
 export const LUMBER_EDITORIAL = {
-  headline: "West Fraser plans a Scottish sawmill as Canadian softwood duties hold near 35%",
-  deck: 'The Dec 2 announcement is its first move into European softwood lumber, a long-term diversification that does not change supply here, while cash deposits remain 24.72% for "all others" plus the 10% Section 232 tariff.',
-  from: ["lumber-2026-12-05-4", "lumber-2026-12-01-4", "lumber-2026-12-03-evening-4"],
+  headline:
+    "Canada's forestry leader says softwood duties are up 45% as an interim deal is eyed at the G20",
+  deck: "The Forest Products Association of Canada counts about 3,000 forestry jobs lost over two years, while Canadian SPF still faces about 34.7% combined and a possible Canada-US interim deal at the G20 in Miami on Dec 14 and 15 is not final.",
+  from: ["lumber-2026-12-09-3", "lumber-2026-12-08-5"],
 } as const;
 
 export type ArticleNote = { n: number; label: string; url: string };

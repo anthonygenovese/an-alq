@@ -31,14 +31,13 @@ const unlockedBots: WatchBot[] = WATCH_BOTS.map((b) => ({ ...b, locked: false })
 
 /** Distinctive strings from the locked remainder (never in the teaser). */
 const REMAINDER = [
-  "Richmond Plywood",
-  "50 million to $60 million",
-  "Bois-Franc",
-  "Saint-Michel-des-Saints",
-  "Castlegar",
-  "Tree Farm Licence 3",
-  "NB Power",
-  "chip and sawdust",
+  "Conifex",
+  "Mackenzie",
+  "U.S. Lumber Coalition",
+  "USTR Greer",
+  "Piikani",
+  "C$355",
+  "east Saint John",
 ];
 const EMPLOYERS = /\b(?:FEA|J\.\s?D\.\s?Irving|Irving|Schwaiger)\b/;
 
